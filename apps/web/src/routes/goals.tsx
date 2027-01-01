@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { GoalsPage } from "@/components/goals-page";
+import { GoalsPage } from "@/components/goals/goals-page";
 import { authClient } from "@/lib/auth-client";
 import { isDevAuthBypassEnabled } from "@/lib/dev-auth";
 
