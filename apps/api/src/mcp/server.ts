@@ -244,7 +244,7 @@ export function createVaultMcpServer(
 		{
 			title: "Buscar transações",
 			description:
-				"Busca transações bancárias e manuais por texto (descrição ou categoria, sem diferenciar maiúsculas nem acentos), valor, categoria, tipo e período. Sem período, olha os últimos 3 meses; o máximo é 24 meses. Valores mínimo e máximo são em reais, sem sinal. Paginado: use nextCursor para a próxima página.",
+				"Busca transações bancárias e manuais por texto (descrição ou categoria, sem diferenciar maiúsculas nem acentos), valor, categoria, tipo e período. Sem período, olha os últimos 3 meses; o máximo é 24 meses. Valores mínimo e máximo são em reais, sem sinal. isRefund marca estorno: vem com valor positivo e kind income, mas abate o gasto da categoria e não é receita; com kind=income os estornos vêm junto, então não some os que têm isRefund true como receita. Paginado: use nextCursor para a próxima página.",
 			inputSchema: z.object({
 				q: z.string().trim().min(1).max(100).optional(),
 				from: z.iso.date().optional().describe("Data inicial AAAA-MM-DD"),

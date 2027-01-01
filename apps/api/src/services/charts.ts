@@ -126,6 +126,8 @@ function arcPath(cx: number, cy: number, outer: number, inner: number, from: num
 function renderDonut(title: string, data: ChartPoint[], shownTotal?: number): string {
 	const total = data.reduce((sum, point) => sum + point.value, 0);
 	if (total <= 0) return empty(title);
+	// A share of the slices next to another total would mislead, so it is left out.
+	const hasShare = shownTotal === undefined || round2(shownTotal) === round2(total);
 	const cx = 170;
 	const cy = 205;
 	const outer = 120;
@@ -144,11 +146,12 @@ function renderDonut(title: string, data: ChartPoint[], shownTotal?: number): st
 	const legend = data.map((point, index) => {
 		const y = 78 + index * 30;
 		const color = PALETTE[index % PALETTE.length] ?? "#64748b";
-		const percent = ((point.value / total) * 100).toFixed(1).replace(".", ",");
+		const percent = `${((point.value / total) * 100).toFixed(1).replace(".", ",")}%`;
+		const value = hasShare ? `${formatBRL(point.value)} · ${percent}` : formatBRL(point.value);
 		return [
 			`<rect x="330" y="${y - 12}" width="14" height="14" rx="3" fill="${color}"/>`,
 			`<text x="352" y="${y}" font-size="13" fill="#111827">${escapeXml(truncate(point.label, 20))}</text>`,
-			`<text x="${W - 24}" y="${y}" font-size="13" text-anchor="end" fill="#374151">${escapeXml(formatBRL(point.value))} · ${percent}%</text>`,
+			`<text x="${W - 24}" y="${y}" font-size="13" text-anchor="end" fill="#374151">${escapeXml(value)}</text>`,
 		].join("");
 	});
 	const center = [

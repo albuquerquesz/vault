@@ -52,6 +52,15 @@ describe("renderSvg", () => {
 		expect(svg).toContain("25,0%");
 	});
 
+	test("the shares are left out when the slices do not add up to the total shown", () => {
+		const data = [{ label: "Mercado", value: 750 }, { label: "Lazer", value: 250 }];
+		const svg = renderSvg("donut", "t", data, 400);
+		expect(svg).not.toContain("%");
+		expect(svg.replace(/\s/g, " ")).toContain(">R$ 750,00</text>");
+		expect(svg.replace(/\s/g, " ")).toContain(">R$ 400,00</text>");
+		expect(renderSvg("donut", "t", data, 1000)).toContain("75,0%");
+	});
+
 	test("one slice draws a full ring instead of a broken arc", () => {
 		const svg = renderSvg("donut", "t", [{ label: "Só uma", value: 10 }]);
 		expect(svg).toContain("<circle");

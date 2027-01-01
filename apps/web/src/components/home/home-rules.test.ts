@@ -9,9 +9,9 @@ import {
 import {
 	getCategorySpending,
 	getLimitLeft,
-	getTotalSpending,
 	groupSmallCategories,
 } from "./category-spending";
+import { getTotalSpending } from "@/features/finance/spending";
 import { getPaceGap, getSpentByDay } from "./spending-pace";
 
 const today = "2026-12-18";
@@ -257,7 +257,7 @@ describe("category spending", () => {
 		expect(sumCategories(result)).toBe(4749.05);
 	});
 
-	test("a credit goes last, without share, and still counts in the total", () => {
+	test("a credit goes last, without any share, and still counts in the total", () => {
 		const transactions = [
 			refund(500, "Outros"),
 			expense(600, "Compras"),
@@ -267,9 +267,9 @@ describe("category spending", () => {
 			{ category: "Outros", targetAmount: 100 },
 		]);
 		expect(result.map(({ category, amount, percent, status }) => [category, amount, percent, status])).toEqual([
-			["Compras", 600, 75, "none"],
-			["Mercado", 200, 25, "none"],
-			["Outros", -500, 0, "ok"],
+			["Compras", 600, null, "none"],
+			["Mercado", 200, null, "none"],
+			["Outros", -500, null, "ok"],
 		]);
 		expect(getLimitLeft(-500, 100)).toBe(100);
 		expect(getTotalSpending(transactions)).toBe(300);
@@ -292,7 +292,7 @@ describe("category spending", () => {
 		expect(result).toMatchObject([{ category: "Alimentação", amount: 700, status: "over" }]);
 	});
 
-	test("the grouped line keeps the credits in its amount but not in its share", () => {
+	test("the grouped line keeps the credits in its amount but not in the bar", () => {
 		const result = getCategorySpending(
 			[
 				...Array.from({ length: 9 }, (_, index) => expense(10, `Categoria ${index}`)),
@@ -301,8 +301,7 @@ describe("category spending", () => {
 			[],
 		);
 		const { main, rest } = groupSmallCategories(result);
-		expect(rest).toMatchObject({ count: 3, amount: -20 });
-		expect(rest?.percent).toBeCloseTo((2 / 9) * 100, 5);
+		expect(rest).toMatchObject({ count: 3, amount: -20, positiveAmount: 20, percent: null });
 		expect(sumCategories(main) + (rest?.amount ?? 0)).toBe(50);
 	});
 });
