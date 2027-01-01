@@ -22,6 +22,7 @@ import {
 	countFilters,
 	EMPTY_TRANSACTIONS_FILTERS,
 	filterTransactions,
+	type TransactionsFilters,
 } from "./utils";
 
 const GRID_CLASS =
@@ -78,14 +79,20 @@ function TransactionsContent({
 	month,
 	onMonthChange,
 	transactions,
+	searchQuery,
+	onSearchQueryChange,
+	filters,
+	onFiltersChange,
 }: {
 	month: string;
 	onMonthChange: (month: string) => void;
 	transactions: FinanceTransaction[];
+	searchQuery: string;
+	onSearchQueryChange: (searchQuery: string) => void;
+	filters: TransactionsFilters;
+	onFiltersChange: (filters: TransactionsFilters) => void;
 }) {
 	const isDesktop = useIsDesktop();
-	const [searchQuery, setSearchQuery] = useState("");
-	const [filters, setFilters] = useState(EMPTY_TRANSACTIONS_FILTERS);
 	const [isFilterOpen, setIsFilterOpen] = useState(false);
 	const options = useMemo(() => collectFilterOptions(transactions), [transactions]);
 	const shown = useMemo(
@@ -96,15 +103,15 @@ function TransactionsContent({
 	const isFiltering = countFilters(filters) > 0 || searchQuery.trim() !== "";
 
 	function clear() {
-		setSearchQuery("");
-		setFilters(EMPTY_TRANSACTIONS_FILTERS);
+		onSearchQueryChange("");
+		onFiltersChange(EMPTY_TRANSACTIONS_FILTERS);
 	}
 
 	return (
 		<div className={GRID_CLASS}>
 			<div className="grid min-w-0 gap-3 lg:gap-4">
 				<TransactionsHero month={month} onMonthChange={onMonthChange} transactions={shown} />
-				<QuickFilters filters={filters} onChange={setFilters} options={options} />
+				<QuickFilters filters={filters} onChange={onFiltersChange} options={options} />
 			</div>
 			<Panel>
 				<div className="flex flex-wrap items-center gap-2">
@@ -116,7 +123,7 @@ function TransactionsContent({
 						<input
 							aria-label="Buscar por nota ou categoria"
 							className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
-							onChange={(event) => setSearchQuery(event.target.value)}
+							onChange={(event) => onSearchQueryChange(event.target.value)}
 							placeholder="Nota ou categoria"
 							type="search"
 							value={searchQuery}
@@ -159,7 +166,7 @@ function TransactionsContent({
 			<FilterSheet
 				appliedFilters={filters}
 				groups={isDesktop ? ["dates"] : ["accounts", "categories", "dates"]}
-				onApply={setFilters}
+				onApply={onFiltersChange}
 				onOpenChange={setIsFilterOpen}
 				open={isFilterOpen}
 				options={options}
@@ -171,6 +178,9 @@ function TransactionsContent({
 export function TransactionsPage() {
 	const [month, setMonth] = useState(() => getMonthOf(getToday()));
 	const [isCreating, setIsCreating] = useState(false);
+	// Kept here, above the loading state, so that changing the month does not clear them.
+	const [searchQuery, setSearchQuery] = useState("");
+	const [filters, setFilters] = useState(EMPTY_TRANSACTIONS_FILTERS);
 	const query = useFinanceTransactions(month);
 
 	return (
@@ -193,8 +203,12 @@ export function TransactionsPage() {
 			) : null}
 			{query.isSuccess ? (
 				<TransactionsContent
+					filters={filters}
 					month={month}
+					onFiltersChange={setFilters}
 					onMonthChange={setMonth}
+					onSearchQueryChange={setSearchQuery}
+					searchQuery={searchQuery}
 					transactions={query.data}
 				/>
 			) : null}
