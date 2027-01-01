@@ -97,7 +97,7 @@ export function createVaultMcpServer(
 		{
 			title: "Listar transações",
 			description:
-				"Transações bancárias e manuais do mês, com id, data, valor (negativo = gasto), categoria, conta e tags.",
+				"Transações bancárias e manuais do mês, com id, data, valor (negativo = gasto), isRefund (estorno: entra como valor positivo e abate o gasto, não é receita), categoria, conta e tags.",
 			inputSchema: z.object({
 				month,
 				tag: z.string().uuid().optional().describe("ID de uma tag (list_tags): devolve só as transações marcadas com ela"),
@@ -193,7 +193,7 @@ export function createVaultMcpServer(
 		{
 			title: "Total gasto de uma tag",
 			description:
-				"Quanto foi gasto nas transações de uma tag no período (no máximo 24 meses). Só despesas contam, sem abater estornos (mesma regra do gráfico por categoria).",
+				"Quanto foi gasto nas transações de uma tag no período (no máximo 24 meses). Estornos com a mesma tag são abatidos (mesma regra do gráfico por categoria); receita não conta.",
 			inputSchema: z.object({
 				id: z.string().uuid().describe("ID da tag, como retornado por list_tags"),
 				from: z.iso.date().describe("Data inicial AAAA-MM-DD"),
@@ -271,7 +271,7 @@ export function createVaultMcpServer(
 		{
 			title: "Limites por categoria",
 			description:
-				"Limites de gasto por categoria no mês, com quanto já foi, quanto resta, o percentual usado e se passou do limite. Só despesas contam; investimento, transferência para si e pagamento de fatura ficam de fora.",
+				"Limites de gasto por categoria no mês, com quanto já foi, quanto resta, o percentual usado e se passou do limite. O gasto já vem com os estornos da categoria abatidos, como no teto do mês, e fica negativo quando eles passam das compras (aí o usado é 0% e resta o limite inteiro); receita, investimento, transferência para si e pagamento de fatura ficam de fora.",
 			inputSchema: z.object({ month }),
 			annotations: readOnly,
 		},
@@ -310,7 +310,7 @@ export function createVaultMcpServer(
 		{
 			title: "Gráfico",
 			description:
-				"Gráfico pronto de uma métrica. metric: spending_by_category (gastos por categoria do mês, rosca ou barras; as menores viram Outras; estornos não são abatidos), monthly_result (receita e gasto dos últimos months meses, barras agrupadas), spending_by_day (gasto por dia do mês, linha) ou upcoming_installments (parcelas de cartão que ainda vão cair, mês a mês, barras) ou balance_projection (saldo projetado das contas bancárias dia a dia no month, linha; do mês atual a 11 meses à frente; é ESTIMATIVA, e a resposta traz projection.assumptions com o que é fato, cadastrado ou estimado) ou portfolio_allocation (carteira de investimentos por tipo, rosca ou barras; vazio sem investimentos sincronizados). Os números são os mesmos do dashboard. Devolve: data (a tabela de pontos), vegaLite (especificação Vega-Lite 5 para quem renderiza) e svg (o desenho completo, pronto para colar numa página ou numa resposta; texto em português e valores em reais). Se o cliente não desenha gráfico, use data como tabela.",
+				"Gráfico pronto de uma métrica. metric: spending_by_category (gastos por categoria do mês, rosca ou barras; as menores viram Outras; estornos já abatidos; categoria com mais estorno que compra não é desenhada e vem em credits, com valor negativo; total é o gasto do mês, o mesmo do teto), monthly_result (receita e gasto dos últimos months meses, barras agrupadas), spending_by_day (gasto por dia do mês, linha; estornos abatidos no dia em que entram, e o dia pode ficar negativo) ou upcoming_installments (parcelas de cartão que ainda vão cair, mês a mês, barras) ou balance_projection (saldo projetado das contas bancárias dia a dia no month, linha; do mês atual a 11 meses à frente; é ESTIMATIVA, e a resposta traz projection.assumptions com o que é fato, cadastrado ou estimado) ou portfolio_allocation (carteira de investimentos por tipo, rosca ou barras; vazio sem investimentos sincronizados). Os números são os mesmos do dashboard. Devolve: data (a tabela de pontos), vegaLite (especificação Vega-Lite 5 para quem renderiza) e svg (o desenho completo, pronto para colar numa página ou numa resposta; texto em português e valores em reais). Se o cliente não desenha gráfico, use data como tabela.",
 			inputSchema: z.object({
 				metric: z.enum(["spending_by_category", "monthly_result", "spending_by_day", "upcoming_installments", "balance_projection", "portfolio_allocation"]),
 				month: month.optional().describe("Mês AAAA-MM; padrão o atual. Em monthly_result é o último mês do período; em balance_projection é o mês desenhado."),

@@ -47,6 +47,8 @@ export interface FinanceTransaction {
 	createdAt: Date;
 	updatedAt: Date | null;
 	kind: "income" | "expense";
+	/** Money in that gives a purchase back: taken out of spending, never income. */
+	isRefund: boolean;
 	isDeletable: boolean;
 	isHideable: boolean;
 }

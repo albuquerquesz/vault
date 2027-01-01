@@ -29,6 +29,7 @@ function transaction(changes: Partial<FinanceTransaction>): FinanceTransaction {
 		createdAt: new Date(0),
 		updatedAt: null,
 		kind: "expense",
+		isRefund: false,
 		isDeletable: false,
 		isHideable: true,
 		...changes,

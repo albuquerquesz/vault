@@ -15,10 +15,11 @@ import {
 } from "@/components/shared/panels";
 import { useCategoryLimits } from "@/features/finance/categories-sdk";
 import type { FinanceTransaction } from "@/features/finance/sdk";
-import { sumAmounts } from "./bills-notice";
 import {
 	type CategorySpending,
 	getCategorySpending,
+	getLimitLeft,
+	getTotalSpending,
 	groupSmallCategories,
 } from "./category-spending";
 
@@ -34,14 +35,22 @@ function LimitText({ amount, limit, status }: CategorySpending) {
 	return (
 		<>
 			{status === "over" ? "Passou " : "Restam "}
-			<Money value={Math.abs(limit - amount)} />
+			<Money value={Math.abs(getLimitLeft(amount, limit))} />
 		</>
 	);
 }
 
+/** A share of the total makes no sense for a category that gave money back. */
+function getShareText({ amount, percent }: Pick<CategorySpending, "amount" | "percent">) {
+	return amount < 0 ? "Mais estornos que gastos" : `${Math.round(percent)}% do total`;
+}
+
 function CategoryRow({ item }: { item: CategorySpending }) {
 	const isOver = item.status === "over";
-	const used = item.limit === null ? 0 : Math.min((item.amount / item.limit) * 100, 100);
+	const used =
+		item.limit === null
+			? 0
+			: Math.min((Math.max(item.amount, 0) / item.limit) * 100, 100);
 
 	return (
 		<li className="flex min-h-14 items-center gap-3 py-2">
@@ -77,7 +86,7 @@ function CategoryRow({ item }: { item: CategorySpending }) {
 				<Money value={item.amount} />
 				<span className="mt-0.5 block text-[0.8125rem] text-muted-foreground">
 					{item.limit === null ? (
-						`${Math.round(item.percent)}% do total`
+						getShareText(item)
 					) : (
 						<>
 							de <Money value={item.limit} />
@@ -115,6 +124,7 @@ export function CategoryPanel({
 					isError={isError}
 					isPending={!transactions}
 					onRetry={onRetry}
+					total={getTotalSpending(transactions ?? [])}
 				/>
 			</div>
 		</Panel>
@@ -123,11 +133,13 @@ export function CategoryPanel({
 
 function CategoryList({
 	categories,
+	total,
 	isPending,
 	isError,
 	onRetry,
 }: {
 	categories: CategorySpending[];
+	total: number;
 	isPending: boolean;
 	isError: boolean;
 	onRetry: () => void;
@@ -141,25 +153,22 @@ function CategoryList({
 	}
 
 	const { main, rest } = groupSmallCategories(categories);
-	const segments = main.map((item) => ({
-		label: item.category,
-		value: item.amount,
-		color: getToneColor(getCategoryStyle(item.category).tone),
-	}));
+	// By share, which is never negative: a category with a credit has no segment.
+	const segments = [
+		...main.map((item) => ({
+			label: item.category,
+			value: item.percent,
+			color: getToneColor(getCategoryStyle(item.category).tone),
+		})),
+		{ label: "Outras", value: rest?.percent ?? 0, color: "var(--tick)" },
+	].filter(({ value }) => value > 0);
 
 	return (
 		<>
 			<p className="text-[1.5625rem] leading-tight tracking-[-0.02em]">
-				<Money value={sumAmounts(categories)} />
+				<Money value={total} />
 			</p>
-			<SegmentedBar
-				className="mt-3 mb-1.5"
-				segments={
-					rest
-						? [...segments, { label: "Outras", value: rest.amount, color: "var(--tick)" }]
-						: segments
-				}
-			/>
+			<SegmentedBar className="mt-3 mb-1.5" segments={segments} />
 			<ul className="-mb-2 divide-y divide-border">
 				{main.map((item) => (
 					<CategoryRow item={item} key={item.category} />
@@ -168,7 +177,7 @@ function CategoryList({
 					<li className="flex min-h-14 items-center gap-3 py-2">
 						<IconTile className="text-muted-foreground" icon={TagsIcon} />
 						<RowText
-							detail={`${Math.round(rest.percent)}% do total`}
+							detail={getShareText(rest)}
 							title={`Outras ${rest.count} categorias`}
 						/>
 						<Money value={rest.amount} />

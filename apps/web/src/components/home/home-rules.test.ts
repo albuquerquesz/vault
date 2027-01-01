@@ -6,7 +6,12 @@ import {
 	getOpenCardBills,
 	getPendingBills,
 } from "./bills-notice";
-import { getCategorySpending, groupSmallCategories } from "./category-spending";
+import {
+	getCategorySpending,
+	getLimitLeft,
+	getTotalSpending,
+	groupSmallCategories,
+} from "./category-spending";
 import { getPaceGap, getSpentByDay } from "./spending-pace";
 
 const today = "2026-12-18";
@@ -179,8 +184,23 @@ describe("spending pace", () => {
 type Transaction = Parameters<typeof getCategorySpending>[0][number];
 
 function expense(amount: number, category: string): Transaction {
-	return { amount: -amount, kind: "expense", category };
+	return { amount: -amount, kind: "expense", category, isRefund: false, source: "pluggy" };
 }
+
+function income(amount: number, category: string): Transaction {
+	return { ...expense(-amount, category), kind: "income" };
+}
+
+function refund(amount: number, category: string): Transaction {
+	return { ...income(amount, category), isRefund: true };
+}
+
+function cash(amount: number, category: string): Transaction {
+	return { ...expense(amount, category), source: "cash" };
+}
+
+const sumCategories = (categories: ReturnType<typeof getCategorySpending>) =>
+	categories.reduce((sum, { amount }) => sum + Math.round(amount * 100), 0) / 100;
 
 describe("category spending", () => {
 	test("sums expenses, orders them and compares with the limit", () => {
@@ -189,7 +209,7 @@ describe("category spending", () => {
 				expense(95, "Lazer"),
 				expense(100.1, "Mercado"),
 				expense(200.2, "Mercado"),
-				{ amount: 9000, kind: "income", category: "Salário" },
+				income(9000, "Salário"),
 				expense(1, " "),
 			],
 			[
@@ -217,5 +237,72 @@ describe("category spending", () => {
 			main: { length: 7 },
 			rest: { count: 3, amount: 6 },
 		});
+	});
+
+	test("takes a refund out of its category and matches what the target counts", () => {
+		const transactions = [
+			expense(604.4, "Compras"),
+			expense(4644.65, "Mercado"),
+			refund(500, "Compras"),
+		];
+		const result = getCategorySpending(transactions, [
+			{ category: "Compras", targetAmount: 600 },
+		]);
+		expect(result).toMatchObject([
+			{ category: "Mercado", amount: 4644.65 },
+			{ category: "Compras", amount: 104.4, status: "ok" },
+		]);
+		expect(getLimitLeft(104.4, 600)).toBeCloseTo(495.6, 2);
+		expect(getTotalSpending(transactions)).toBe(4749.05);
+		expect(sumCategories(result)).toBe(4749.05);
+	});
+
+	test("a credit goes last, without share, and still counts in the total", () => {
+		const transactions = [
+			refund(500, "Outros"),
+			expense(600, "Compras"),
+			expense(200, "Mercado"),
+		];
+		const result = getCategorySpending(transactions, [
+			{ category: "Outros", targetAmount: 100 },
+		]);
+		expect(result.map(({ category, amount, percent, status }) => [category, amount, percent, status])).toEqual([
+			["Compras", 600, 75, "none"],
+			["Mercado", 200, 25, "none"],
+			["Outros", -500, 0, "ok"],
+		]);
+		expect(getLimitLeft(-500, 100)).toBe(100);
+		expect(getTotalSpending(transactions)).toBe(300);
+		expect(sumCategories(result)).toBe(300);
+	});
+
+	test("refunds above all the spending leave no invalid share", () => {
+		const transactions = [expense(50, "Compras"), refund(200, "Compras"), cash(30, "Lazer")];
+		expect(getCategorySpending(transactions, []).map(({ percent }) => percent)).toEqual([100, 0]);
+		expect(getTotalSpending(transactions)).toBe(30);
+		expect(getCategorySpending([refund(10, "Compras")], [])[0].percent).toBe(0);
+		expect(getTotalSpending([refund(10, "Compras")])).toBe(0);
+	});
+
+	test("joins names that only differ by case or accents, as the limits do", () => {
+		const result = getCategorySpending(
+			[expense(400, "Alimentação"), expense(300, "alimentacao")],
+			[{ category: "ALIMENTAÇÃO", targetAmount: 600 }],
+		);
+		expect(result).toMatchObject([{ category: "Alimentação", amount: 700, status: "over" }]);
+	});
+
+	test("the grouped line keeps the credits in its amount but not in its share", () => {
+		const result = getCategorySpending(
+			[
+				...Array.from({ length: 9 }, (_, index) => expense(10, `Categoria ${index}`)),
+				refund(40, "Outros"),
+			],
+			[],
+		);
+		const { main, rest } = groupSmallCategories(result);
+		expect(rest).toMatchObject({ count: 3, amount: -20 });
+		expect(rest?.percent).toBeCloseTo((2 / 9) * 100, 5);
+		expect(sumCategories(main) + (rest?.amount ?? 0)).toBe(50);
 	});
 });

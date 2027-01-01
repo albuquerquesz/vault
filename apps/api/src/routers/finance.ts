@@ -46,6 +46,7 @@ import { paceClock } from "../services/pace-alert.js";
 import { buildChart, groupSmall, monthLabel } from "../services/charts.js";
 import { getPortfolio, listInvestmentHistory } from "../services/investments.js";
 import { calculateCategoryLimits } from "../services/category-limits.js";
+import { sumNetSpending, sumSpending, sumSpendingByCategory } from "../services/category-spending.js";
 import {
 	addMonthsClamped,
 	dateOnly,
@@ -248,6 +249,8 @@ type FinanceTransactionRecord = {
 	createdAt: Date;
 	updatedAt: Date | null;
 	kind: "income" | "expense";
+	/** Money in that gives a purchase back: taken out of spending, never income. */
+	isRefund: boolean;
 	isDeletable: boolean;
 	isHideable: boolean;
 	tags: { id: string; name: string }[];
@@ -327,6 +330,7 @@ export async function listFinanceTransactionsBetween(params: {
 				updatedAt: null,
 				// Refunds show as money in; the summary nets them out of spending.
 				kind: row.classification.kind === "expense" ? "expense" : "income",
+				isRefund: row.classification.kind === "refund",
 				isDeletable: false,
 				isHideable: row.classification.kind === "expense",
 				tags: [],
@@ -348,6 +352,7 @@ export async function listFinanceTransactionsBetween(params: {
 			createdAt: row.createdAt,
 			updatedAt: row.updatedAt,
 			kind: row.kind === "income" ? "income" : "expense",
+			isRefund: false,
 			isDeletable: true,
 			isHideable: false,
 			tags: [],
@@ -2170,32 +2175,34 @@ export function registerFinanceRoutes(server: RouteRegistrar) {
 
 				let title: string;
 				let data: { label: string; value: number; series?: string }[];
+				// Spending charts bring their own: refunds can leave it below what is drawn.
+				let spendingTotal: number | undefined;
+				let credits: { label: string; value: number }[] = [];
 				let projectionExtra: Record<string, unknown> | null = null;
 
 				if (metric === "spending_by_category") {
 					const rows = await listFinanceTransactions({ userId, month });
-					const byCategory = new Map<string, number>();
-					for (const row of rows)
-						if (row.kind === "expense")
-							byCategory.set(row.category, (byCategory.get(row.category) ?? 0) + Math.abs(row.amount));
+					const points = sumSpendingByCategory(rows).map(({ category, amount }) => ({
+						label: category,
+						value: amount,
+					}));
 					title = `Gastos por categoria em ${monthLabel(month)}`;
-					data = groupSmall([...byCategory].map(([label, value]) => ({ label, value })));
+					// A slice cannot be negative: categories with more refunds than purchases go apart.
+					data = groupSmall(points.filter((point) => point.value > 0));
+					credits = points.filter((point) => point.value < 0);
+					spendingTotal = sumSpending(rows);
 				} else if (metric === "spending_by_day") {
 					const rows = await listFinanceTransactions({ userId, month });
-					const byDay = new Map<number, number>();
-					for (const row of rows)
-						if (row.kind === "expense") {
-							const day = Number(row.date.slice(8, 10));
-							byDay.set(day, (byDay.get(day) ?? 0) + Math.abs(row.amount));
-						}
+					const dayOf = (row: (typeof rows)[number]) => Number(row.date.slice(8, 10));
 					const lastDay = Number(getMonthBounds(month).end.slice(8, 10));
 					// In the running month the days to come are not drawn as zeros.
 					const upTo = month === today.slice(0, 7) ? Number(today.slice(8, 10)) : lastDay;
 					title = `Gasto por dia em ${monthLabel(month)}`;
 					data = Array.from({ length: upTo }, (_, index) => ({
 						label: String(index + 1),
-						value: byDay.get(index + 1) ?? 0,
+						value: sumNetSpending(rows.filter((row) => dayOf(row) === index + 1)),
 					}));
+					spendingTotal = sumSpending(rows.filter((row) => dayOf(row) <= upTo));
 				} else if (metric === "monthly_result") {
 					const count = parsed.data.months ?? 6;
 					const list: string[] = [month];
@@ -2244,13 +2251,14 @@ export function registerFinanceRoutes(server: RouteRegistrar) {
 					}));
 				}
 
-				const chart = buildChart({ type: type as "donut" | "bar" | "line", title, data });
+				const chart = buildChart({ type: type as "donut" | "bar" | "line", title, data, total: spendingTotal });
 				const single = data.every((point) => point.series === undefined);
 				return reply.send({
 					metric,
 					...chart,
 					// A balance is a level, not an amount to add up.
-					total: single && metric !== "balance_projection" ? Math.round(data.reduce((sum, point) => sum + point.value, 0) * 100) / 100 : null,
+					total: single && metric !== "balance_projection" ? (spendingTotal ?? Math.round(data.reduce((sum, point) => sum + point.value, 0) * 100) / 100) : null,
+					...(credits.length > 0 ? { credits } : {}),
 					...(projectionExtra ? { projection: projectionExtra } : {}),
 				});
 			} catch (error) {

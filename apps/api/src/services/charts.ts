@@ -123,7 +123,7 @@ function arcPath(cx: number, cy: number, outer: number, inner: number, from: num
 	return `M ${point(outer, from)} A ${outer} ${outer} 0 ${large} 1 ${point(outer, to)} L ${point(inner, to)} A ${inner} ${inner} 0 ${large} 0 ${point(inner, from)} Z`;
 }
 
-function renderDonut(title: string, data: ChartPoint[]): string {
+function renderDonut(title: string, data: ChartPoint[], shownTotal?: number): string {
 	const total = data.reduce((sum, point) => sum + point.value, 0);
 	if (total <= 0) return empty(title);
 	const cx = 170;
@@ -153,7 +153,7 @@ function renderDonut(title: string, data: ChartPoint[]): string {
 	});
 	const center = [
 		`<text x="${cx}" y="${cy - 4}" text-anchor="middle" font-size="12" fill="#6b7280">Total</text>`,
-		`<text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="18" font-weight="700" fill="#111827">${escapeXml(formatBRL(total))}</text>`,
+		`<text x="${cx}" y="${cy + 18}" text-anchor="middle" font-size="18" font-weight="700" fill="#111827">${escapeXml(formatBRL(shownTotal ?? total))}</text>`,
 	];
 	return frame(title, [...slices, ...legend, ...center].join(""));
 }
@@ -237,14 +237,15 @@ function renderLine(title: string, data: ChartPoint[]): string {
 	return frame(title, [grid, `<polyline points="${points}" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linejoin="round"/>`, ...dots, ...xLabels].join(""));
 }
 
-export function renderSvg(type: ChartType, title: string, data: ChartPoint[]): string {
-	if (type === "donut") return renderDonut(title, data);
+export function renderSvg(type: ChartType, title: string, data: ChartPoint[], total?: number): string {
+	if (type === "donut") return renderDonut(title, data, total);
 	if (type === "line") return renderLine(title, data);
 	return renderBars(title, data);
 }
 
-export function buildChart(params: { type: ChartType; title: string; data: ChartPoint[] }): Chart {
+/** `total` is the amount in the middle of a donut; without it, the sum of the points. */
+export function buildChart(params: { type: ChartType; title: string; data: ChartPoint[]; total?: number }): Chart {
 	const { type, title } = params;
 	const data = params.data.map((point) => ({ ...point, value: round2(point.value) }));
-	return { type, title, data, vegaLite: toVegaLite(type, title, data), svg: renderSvg(type, title, data) };
+	return { type, title, data, vegaLite: toVegaLite(type, title, data), svg: renderSvg(type, title, data, params.total) };
 }
