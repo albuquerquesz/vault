@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_NAME } from "@vault/config/brand.js";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import {
 	Avatar,
@@ -39,7 +40,7 @@ import {
 	formatBrlFromCents,
 	maskBrlInput,
 	parseBrlInputToCents,
-} from "@/components/overview/goals/hooks/use-goals-card";
+} from "@/components/shared/brl-input";
 import { PluggyConnectWidget } from "@/components/pluggy-connect-widget";
 import { PushSettings } from "@/components/push-settings";
 import { useTheme } from "@/components/theme-provider";
@@ -83,7 +84,6 @@ function isSettingsSection(value: unknown): value is SettingsSection {
 	);
 }
 
-const headingStyle = { fontFamily: '"Space Grotesk", sans-serif' } as const;
 const PLUGGY_ORPHANED_STATUS = "ITEM_NOT_FOUND";
 
 function getPluggyStatusLabel(status: string) {
@@ -249,7 +249,7 @@ function ConnectedAccountsList() {
 												? (item.lastSyncError ??
 													"Última sincronização teve falha.")
 												: item.lastSyncCompletedAt
-													? `Vault sincronizou ${dayjs(item.lastSyncCompletedAt).format("DD/MM [às] HH:mm")}`
+													? `${APP_NAME} sincronizou ${dayjs(item.lastSyncCompletedAt).format("DD/MM [às] HH:mm")}`
 													: "Aguardando primeira sincronização"}
 						</p>
 						{item.lastPluggyUpdatedAt ? (
@@ -259,7 +259,7 @@ function ConnectedAccountsList() {
 							</p>
 						) : null}
 						{getPluggyStatusHint(item.status) ? (
-							<p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
+							<p className="mt-1 text-xs text-warning">
 								{getPluggyStatusHint(item.status)}
 							</p>
 						) : null}
@@ -270,7 +270,7 @@ function ConnectedAccountsList() {
 							buttonLabel="Atualizar agora"
 							onRefreshStart={() => setRefreshPending(true)}
 							onError={() => setRefreshPending(false)}
-							className="min-h-9 h-auto rounded-md px-3 text-sm"
+							className="min-h-11 h-auto rounded-md px-3 text-sm"
 						/>
 						<Button
 							size="sm"
@@ -414,7 +414,7 @@ function GeneralSettings() {
 			<PushSettings />
 			<SettingsSectionCard className="min-h-48">
 				<div>
-					<p className="text-lg font-medium" style={headingStyle}>
+					<p className="text-[1.1875rem] leading-tight font-[750] tracking-[-0.02em]">
 						Tema
 					</p>
 				</div>
@@ -452,7 +452,7 @@ function GeneralSettings() {
 
 			<SettingsSectionCard>
 				<div className="space-y-1">
-					<p className="text-lg font-medium" style={headingStyle}>
+					<p className="text-[1.1875rem] leading-tight font-[750] tracking-[-0.02em]">
 						Quanto você recebe?
 					</p>
 					<p className="text-sm text-muted-foreground">
@@ -485,7 +485,7 @@ function GeneralSettings() {
 									incomeAmount.replace(/\D/g, "") + text.replace(/\D/g, "");
 								setIncomeAmount(maskBrlInput(digits));
 							}}
-							className="h-9 rounded-md px-3 text-sm"
+							className="h-11 rounded-md px-3 text-sm"
 						/>
 					</div>
 					<Button
@@ -501,7 +501,7 @@ function GeneralSettings() {
 
 			<SettingsSectionCard className="min-h-48">
 				<div className="space-y-1">
-					<p className="text-lg font-medium" style={headingStyle}>
+					<p className="text-[1.1875rem] leading-tight font-[750] tracking-[-0.02em]">
 						Quando você recebe?
 					</p>
 					<p className="text-sm text-muted-foreground">
@@ -538,7 +538,7 @@ function GeneralSettings() {
 								const day = Math.min(Number.parseInt(digits, 10), 28);
 								setIncomeDay(Number.isNaN(day) || day < 1 ? "" : String(day));
 							}}
-							className="h-9 rounded-md px-3 text-sm"
+							className="h-11 rounded-md px-3 text-sm"
 						/>
 					</div>
 					<Button
@@ -554,14 +554,14 @@ function GeneralSettings() {
 
 			<SettingsSectionCard className="min-h-48">
 				<div className="flex items-center justify-between gap-3">
-					<p className="text-lg font-medium" style={headingStyle}>
+					<p className="text-[1.1875rem] leading-tight font-[750] tracking-[-0.02em]">
 						Pluggy
 					</p>
 					<Tooltip>
 						<TooltipTrigger
 							delay={200}
 							aria-label="Sobre Pluggy BYOK"
-							className="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+							className="-my-2 inline-flex size-11 shrink-0 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
 						>
 							<InfoIcon className="size-4" />
 						</TooltipTrigger>
@@ -578,7 +578,7 @@ function GeneralSettings() {
 						<Input
 							id="settings-pluggy-client-id"
 							name="pluggyClientId"
-							className="h-9 rounded-md px-3 font-mono text-sm"
+							className="h-11 rounded-md px-3 font-mono text-sm"
 							placeholder="f47ac10b-58cc-4372-a567-0e02b2c3d479"
 							autoComplete="off"
 							spellCheck={false}
@@ -593,7 +593,7 @@ function GeneralSettings() {
 						<Input
 							id="settings-pluggy-client-secret"
 							name="pluggyClientSecret"
-							className="h-9 rounded-md px-3 font-mono text-sm"
+							className="h-11 rounded-md px-3 font-mono text-sm"
 							placeholder="9b1deb4d-3b7d-4bad-9bdd-2b0d7b3dcb6d"
 							type="password"
 							autoComplete="new-password"
@@ -640,7 +640,7 @@ function GeneralSettings() {
 			{/* Bank connectors */}
 			<SettingsSectionCard className="min-h-48">
 				<div className="space-y-1">
-					<p className="text-lg font-medium" style={headingStyle}>
+					<p className="text-[1.1875rem] leading-tight font-[750] tracking-[-0.02em]">
 						Bancos disponíveis
 					</p>
 					<p className="text-sm text-muted-foreground">
@@ -649,7 +649,7 @@ function GeneralSettings() {
 				</div>
 
 				{!pluggyStatus?.configured && !isLoadingPluggyStatus ? (
-					<div className="mt-4 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 dark:border-amber-500/30 dark:bg-amber-500/10 dark:text-amber-400">
+					<div className="mt-4 rounded-lg border border-border bg-muted px-4 py-3 text-sm text-warning">
 						Configure suas chaves Pluggy acima para conectar seus bancos.
 					</div>
 				) : (
@@ -691,7 +691,7 @@ function GeneralSettings() {
 							}}
 						/>
 						{pluggyConnectError ? (
-							<div className="mt-3 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-500/30 dark:bg-red-500/10 dark:text-red-400">
+							<div className="mt-3 rounded-lg border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-destructive">
 								{pluggyConnectError}
 							</div>
 						) : null}
@@ -702,7 +702,7 @@ function GeneralSettings() {
 			{/* Connected accounts */}
 			<SettingsSectionCard className="min-h-48">
 				<div className="space-y-1">
-					<p className="text-lg font-medium" style={headingStyle}>
+					<p className="text-[1.1875rem] leading-tight font-[750] tracking-[-0.02em]">
 						Contas conectadas
 					</p>
 					<p className="text-sm text-muted-foreground">
@@ -791,7 +791,7 @@ function AccountSettings() {
 		<div className="space-y-4">
 			<Card className="rounded-2xl border-0 bg-background/60 ring-0">
 				<CardHeader>
-					<CardTitle className="text-lg font-medium" style={headingStyle}>
+					<CardTitle className="text-[1.1875rem] leading-tight font-[750] tracking-[-0.02em]">
 						Conta
 					</CardTitle>
 				</CardHeader>
@@ -807,7 +807,7 @@ function AccountSettings() {
 							</AvatarFallback>
 						</Avatar>
 						<div className="space-y-1">
-							<label className="inline-flex h-8 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 text-sm shadow-none hover:bg-muted disabled:opacity-50">
+							<label className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-border bg-background px-3 text-sm shadow-none hover:bg-muted disabled:opacity-50">
 								<CameraIcon className="size-4" />
 								Atualizar imagem
 								<input
@@ -830,7 +830,7 @@ function AccountSettings() {
 								<Label htmlFor="settings-account-name">Nome</Label>
 								<Input
 									id="settings-account-name"
-									className="h-9 rounded-md px-3 text-sm"
+									className="h-11 rounded-md px-3 text-sm"
 									placeholder="Seu nome"
 									value={editName}
 									onChange={(event) => setEditName(event.target.value)}
@@ -841,7 +841,7 @@ function AccountSettings() {
 								<Label htmlFor="settings-account-email">Email</Label>
 								<Input
 									id="settings-account-email"
-									className="h-9 rounded-md px-3 text-sm"
+									className="h-11 rounded-md px-3 text-sm"
 									placeholder="voce@email.com"
 									type="email"
 									value={editEmail}
@@ -865,7 +865,7 @@ function AccountSettings() {
 			<SettingsSectionCard>
 				<div className="flex flex-col items-start gap-4">
 					<div className="space-y-1">
-						<p className="text-lg font-medium" style={headingStyle}>
+						<p className="text-[1.1875rem] leading-tight font-[750] tracking-[-0.02em]">
 							Sessão
 						</p>
 						<p className="text-sm text-muted-foreground">
@@ -892,16 +892,16 @@ function AboutSettings() {
 		<div className="space-y-4">
 			<SettingsSectionCard>
 				<div className="space-y-1">
-					<p className="text-lg font-medium" style={headingStyle}>
+					<p className="text-[1.1875rem] leading-tight font-[750] tracking-[-0.02em]">
 						Documentos legais
 					</p>
 					<p className="text-sm text-muted-foreground">
-						Informações sobre o Vault e documentos legais.
+						Informações sobre o {APP_NAME} e documentos legais.
 					</p>
 				</div>
 				<div className="grid gap-3">
 					<a
-						className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-background px-4 text-sm shadow-none hover:bg-muted"
+						className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-background px-4 text-sm shadow-none hover:bg-muted"
 						href="https://vault.finance/terms"
 						rel="noopener noreferrer"
 						target="_blank"
@@ -910,7 +910,7 @@ function AboutSettings() {
 						Termos de uso
 					</a>
 					<a
-						className="inline-flex h-9 items-center gap-2 rounded-md border border-border bg-background px-4 text-sm shadow-none hover:bg-muted"
+						className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-background px-4 text-sm shadow-none hover:bg-muted"
 						href="https://vault.finance/privacy"
 						rel="noopener noreferrer"
 						target="_blank"

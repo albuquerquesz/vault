@@ -444,7 +444,7 @@ export function ProjectionPage() {
 							key={months}
 							onClick={() => setHorizon(months)}
 							size="sm"
-							variant={horizon === months ? "secondary" : "outline"}
+							variant={horizon === months ? "default" : "outline"}
 						>
 							{months} meses
 						</Button>

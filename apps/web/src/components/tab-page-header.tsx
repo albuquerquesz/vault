@@ -13,7 +13,6 @@ export function TabPageHeader({ title, icon }: TabPageHeaderProps) {
 			</span>
 			<h1
 				className="text-2xl font-semibold tracking-tight text-foreground"
-				style={{ fontFamily: '"Space Grotesk", sans-serif' }}
 			>
 				{title}
 			</h1>

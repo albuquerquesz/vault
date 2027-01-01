@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_NAME } from "@vault/config/brand.js";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { Badge } from "@vault/ui/components/badge";
 import {
@@ -222,7 +223,7 @@ export function TransactionDetailPage({ transactionId }: { transactionId: string
 	const accountLabel = account?.name ?? transaction.accountName ?? "Conta não identificada";
 
 	return (
-		<main className="grid w-full min-w-0 gap-4 pt-4 pb-8 sm:pt-6">
+		<div className="grid w-full min-w-0 gap-4 pt-4 pb-8 sm:pt-6">
 			<Link
 				className="inline-flex min-h-11 w-fit items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
 				to="/transactions"
@@ -243,7 +244,7 @@ export function TransactionDetailPage({ transactionId }: { transactionId: string
 								<p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
 									{transaction.provider}
 								</p>
-								<h1 className="max-w-2xl break-words font-[Space_Grotesk] text-2xl font-semibold tracking-tight sm:text-3xl">
+								<h1 className="max-w-2xl break-words text-2xl font-semibold tracking-tight sm:text-3xl">
 									{description}
 								</h1>
 								<p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -258,10 +259,10 @@ export function TransactionDetailPage({ transactionId }: { transactionId: string
 							<div className="flex items-center gap-2 sm:justify-end">
 								<DirectionIcon
 									aria-label={isOutgoing ? "Saída" : "Entrada"}
-									className={isOutgoing ? "text-red-500" : "text-emerald-500"}
+									className={isOutgoing ? "text-muted-foreground" : "text-positive"}
 								/>
 								<MaskedMonetaryValue
-									className="font-[Space_Grotesk] text-xl font-semibold tracking-tight sm:text-3xl"
+									className="text-xl font-semibold tracking-tight sm:text-3xl"
 									format={(value) => formatCurrency(value, currency)}
 									value={Math.abs(amount)}
 								/>
@@ -359,7 +360,7 @@ export function TransactionDetailPage({ transactionId }: { transactionId: string
 					<CardContent className="p-4 pt-5 sm:p-6 sm:pt-5">
 						<dl className="grid gap-x-6 gap-y-5">
 							<DetailField
-								label="ID da transação no Vault"
+								label={`ID da transação no ${APP_NAME}`}
 								value={
 									<span className="flex items-center gap-1">
 										<span className="min-w-0 break-all font-mono text-xs">{transaction.id}</span>
@@ -393,6 +394,6 @@ export function TransactionDetailPage({ transactionId }: { transactionId: string
 				<CreditCard className="size-3.5" />
 				<span>Dados sincronizados da conexão {transaction.provider}.</span>
 			</div>
-		</main>
+		</div>
 	);
 }

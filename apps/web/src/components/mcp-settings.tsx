@@ -1,5 +1,6 @@
 "use client";
 
+import { APP_NAME } from "@vault/config/brand.js";
 import { Button } from "@vault/ui/components/button";
 import {
 	Card,
@@ -44,7 +45,7 @@ const REMOTE_CLIENT_STEPS = [
 	["Cursor / VS Code", "Adicione um servidor MCP HTTP com a URL"],
 ] as const;
 
-/** Remote MCP over OAuth: paste the URL in the client and sign in to Vault. */
+/** Remote MCP over OAuth: paste the URL in the client and sign in to the app. */
 function RemoteMcpCard() {
 	const url = `${window.location.origin}/api/mcp`;
 	return (
@@ -55,8 +56,8 @@ function RemoteMcpCard() {
 					MCP remoto
 				</CardTitle>
 				<p className="text-sm text-muted-foreground">
-					Conecte o Vault ao Claude, ChatGPT, Cursor ou VS Code. Cole a URL no
-					app e faça login no Vault quando ele pedir. O agente pode consultar
+					Conecte o {APP_NAME} ao Claude, ChatGPT, Cursor ou VS Code. Cole a URL no
+					app e faça login no {APP_NAME} quando ele pedir. O agente pode consultar
 					seus dados e registrar transações e metas.
 				</p>
 			</CardHeader>
@@ -99,7 +100,7 @@ export function McpSettings() {
 	});
 	const createToken = useCreateMcpToken();
 	const revokeToken = useRevokeMcpToken();
-	const [name, setName] = useState("Vault local");
+	const [name, setName] = useState(`${APP_NAME} local`);
 	const [createdToken, setCreatedToken] = useState<string | null>(null);
 
 	const handleCreate = (event: React.FormEvent) => {
@@ -166,8 +167,8 @@ export function McpSettings() {
 					</form>
 
 					{createdToken ? (
-						<div className="space-y-2 rounded-xl border border-amber-300/60 bg-amber-50 p-3 dark:border-amber-500/30 dark:bg-amber-500/10">
-							<p className="text-sm font-medium text-amber-950 dark:text-amber-100">
+						<div className="space-y-2 rounded-xl border border-border bg-muted p-3">
+							<p className="text-sm font-medium text-warning">
 								Copie este token agora. Ele não será mostrado novamente.
 							</p>
 							<div className="flex gap-2">
