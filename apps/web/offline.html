@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#000000">
+<title>%APP_NAME%: sem internet</title>
+<style>
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #000; color: #fafafa; font: 17px/1.45 system-ui, sans-serif; }
+  main { width: min(100% - 40px, 400px); }
+  svg { display: block; width: 144px; margin: 0 auto; }
+  section { border: 1px solid #242427; border-radius: 26px; background: #0b0b0c; padding: 24px; text-align: center; }
+  h1 { margin: 0 0 8px; font-size: 24px; line-height: 1.15; }
+  p { margin: 0 0 24px; color: #a3a3a8; }
+  button { min-height: 48px; width: 100%; border: 0; border-radius: 14px; background: #f4f4f5; color: #0a0a0a; font: inherit; font-weight: 600; cursor: pointer; }
+  button:focus-visible { outline: 3px solid #ffad85; outline-offset: 2px; }
+</style>
+<main>
+  <svg aria-hidden="true" viewBox="196 60 608 608">
+    <path fill="#303037" d="M500 110C680 110 776 212 776 372C776 470 752 540 752 640C752 800 640 904 500 904C360 904 248 800 248 640C248 540 224 470 224 372C224 212 320 110 500 110Z"/>
+    <path fill="none" stroke="#5d5d68" stroke-width="11" stroke-linecap="round" d="M404 606V616A24 24 0 0 0 452 616V606M476 606V616A24 24 0 0 0 524 616V606M548 606V616A24 24 0 0 0 596 616V606"/>
+    <g id="left"><path fill="#464650" d="M240 500C186 590 196 744 300 846C350 740 340 590 240 500Z"/><path fill="#faf7f5" d="M283.6 277H464.4A119 119 0 1 1 283.6 277Z"/><path d="M334 356.2A53 53 0 1 1 440 356.2A53 53 0 1 1 334 356.2Z"/><path fill="#5b5b66" d="M283.3 278A119 119 0 0 1 464.7 278Z"/></g>
+    <use href="#left" transform="translate(1000 0) scale(-1 1)"/>
+    <path fill="#ffad85" d="M500 414C520 440 544 458 544 488C544 522 516 544 500 580C484 544 456 522 456 488C456 458 480 440 500 414Z"/>
+  </svg>
+  <section>
+    <h1>Você está sem internet</h1>
+    <p>Conecte-se para ver seus dados financeiros no %APP_NAME%.</p>
+    <button onclick="location.reload()">Tentar de novo</button>
+  </section>
+</main>
+</html>

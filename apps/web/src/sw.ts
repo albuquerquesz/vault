@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { APP_NAME } from "@vault/config/brand.js";
 import { cleanupOutdatedCaches, matchPrecache, precacheAndRoute } from "workbox-precaching";
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: Array<{ url: string; revision?: string }> };
@@ -23,9 +24,9 @@ self.addEventListener("push", (event) => {
 	let payload: { title?: string; body?: string; url?: string } = {};
 	try { payload = event.data?.json() ?? {}; } catch { /* Ignore malformed payloads. */ }
 	const url = payload.url?.startsWith("/") && !payload.url.startsWith("//") ? payload.url : "/";
-	event.waitUntil(self.registration.showNotification(payload.title ?? "Vault", {
+	event.waitUntil(self.registration.showNotification(payload.title ?? APP_NAME, {
 		body: payload.body ?? "Você tem uma nova notificação.",
-		icon: "/icons/vault-192-v3.png",
+		icon: "/icons/app-192-v4.png",
 		data: { url },
 	}));
 });
