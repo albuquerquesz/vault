@@ -1,5 +1,9 @@
 @import "@vault/ui/globals.css";
 
+/* Login below the desktop layout, on phones that are not tall. */
+@custom-variant short (@media (width < 64rem) and (height <= 700px));
+@custom-variant shorter (@media (width < 64rem) and (height <= 640px));
+
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {
 	-webkit-appearance: none;

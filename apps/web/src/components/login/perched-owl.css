@@ -1,0 +1,73 @@
+.perched-owl {
+	position: absolute;
+	aspect-ratio: 1;
+	max-width: none;
+	overflow: visible;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.perched-owl-gaze {
+		transition: transform 0.7s cubic-bezier(0.2, 0.7, 0.3, 1);
+	}
+
+	.perched-owl-eyelid {
+		transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
+	}
+
+	.perched-owl[data-mood="attentive"] .perched-owl-eyelid {
+		transform: translateY(-52px);
+	}
+
+	.perched-owl-breath {
+		transform-origin: 500px 904px;
+		animation: perched-owl-breath 4s ease-in-out infinite;
+	}
+
+	.perched-owl-blink {
+		animation: perched-owl-blink 8s ease-in-out infinite;
+	}
+
+	.perched-owl-glance {
+		animation: perched-owl-glance 8s cubic-bezier(0.5, 0, 0.3, 1) infinite;
+	}
+}
+
+@keyframes perched-owl-breath {
+	50% {
+		transform: scale(1.006, 1.013);
+	}
+}
+
+@keyframes perched-owl-blink {
+	0%,
+	31%,
+	37.5%,
+	82%,
+	87.5%,
+	100% {
+		transform: none;
+	}
+	33.2%,
+	34.4%,
+	84%,
+	84.8% {
+		transform: translateY(128px);
+	}
+}
+
+@keyframes perched-owl-glance {
+	0%,
+	40%,
+	86%,
+	100% {
+		transform: none;
+	}
+	46%,
+	64% {
+		transform: translate(-26px, 5px);
+	}
+	70%,
+	80% {
+		transform: translate(16px, 2px);
+	}
+}

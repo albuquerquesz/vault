@@ -73,8 +73,8 @@ async function runOnce(runLabel) {
 
 	const metrics = await page.evaluate(() => {
 		const doc = document.documentElement;
-		const left = document.querySelector('[data-testid="login-auth-column"]');
-		const right = document.querySelector('[data-testid="login-promo-column"]');
+		const left = document.querySelector('[data-testid="login-promo-column"]');
+		const right = document.querySelector('[data-testid="login-auth-column"]');
 		const rect = (el) => {
 			if (!el) return null;
 			const r = el.getBoundingClientRect();

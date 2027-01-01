@@ -4,7 +4,7 @@ function SymbolEye() {
 	return (
 		<>
 			<path
-				className="fill-[#4a4a54]"
+				className="fill-(--symbol-eyelid)"
 				d="M3.29 36.5A22.5 22.5 0 0 1 45.71 36.5Z"
 			/>
 			<path

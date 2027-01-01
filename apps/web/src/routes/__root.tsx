@@ -53,6 +53,7 @@ function RootComponent() {
 				attribute="class"
 				defaultTheme="dark"
 				disableTransitionOnChange
+				forcedTheme={pathname === "/login" ? "dark" : undefined}
 				storageKey="vite-ui-theme"
 			>
 				<TooltipProvider delay={800}>
