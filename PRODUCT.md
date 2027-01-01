@@ -10,11 +10,13 @@ Developers who want to organize their personal finances without leaving a techni
 
 ## Product Purpose
 
-Vault helps developers understand and manage their personal finances through a focused dashboard experience. It exists to reduce friction around tracking income, expenses, recurring bills, goals, and connected bank data, so users can make calmer monthly decisions with less manual effort.
+Raul helps developers understand and manage their personal finances through a focused dashboard experience. It exists to reduce friction around tracking income, expenses, recurring bills, goals, and connected bank data, so users can make calmer monthly decisions with less manual effort.
 
 ## Brand Personality
 
 Precise, minimalist, confident. The product should feel technically fluent, quiet, and deliberate. It should communicate competence without showing off, with the emotional goal of replacing financial noise with clarity and control.
+
+The name on screen is Raul, and its mascot is an owl that looks unimpressed but pays attention. It adds a dry, friendly tone without turning the product into a game: it speaks little, only about real data, and never celebrates spending.
 
 ## Anti-references
 
