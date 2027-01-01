@@ -4,6 +4,7 @@ import {
 	Outlet,
 	useRouterState,
 } from "@tanstack/react-router";
+import { APP_NAME } from "@vault/config/brand.js";
 import { Toaster } from "@vault/ui/components/sonner";
 import { TooltipProvider } from "@vault/ui/components/tooltip";
 import { AppShell } from "@/components/app-shell";
@@ -20,11 +21,11 @@ export const Route = createRootRouteWithContext<RouterAppContext>()({
 	head: () => ({
 		meta: [
 			{
-				title: "vault",
+				title: APP_NAME,
 			},
 			{
 				name: "description",
-				content: "vault is a web application",
+				content: "Controle financeiro pessoal com clareza.",
 			},
 		],
 		links: [
@@ -44,12 +45,6 @@ function RootComponent() {
 		pathname === "/login" ||
 		pathname === "/auth/error" ||
 		pathname === "/oauth/consent";
-	const forcedTheme =
-		pathname === "/login" || pathname === "/oauth/consent"
-			? "light"
-			: pathname === "/auth/error"
-				? "dark"
-				: undefined;
 
 	return (
 		<>
@@ -58,7 +53,6 @@ function RootComponent() {
 				attribute="class"
 				defaultTheme="dark"
 				disableTransitionOnChange
-				forcedTheme={forcedTheme}
 				storageKey="vite-ui-theme"
 			>
 				<TooltipProvider delay={800}>
