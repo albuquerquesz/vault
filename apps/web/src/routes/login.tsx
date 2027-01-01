@@ -1,4 +1,9 @@
-import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import {
+	CatchBoundary,
+	createFileRoute,
+	redirect,
+	useNavigate,
+} from "@tanstack/react-router";
 import { Button } from "@vault/ui/components/button";
 import { lazy, Suspense, useState } from "react";
 import { AppSymbol } from "@/components/brand/app-symbol";
@@ -7,12 +12,8 @@ import { GoogleIcon } from "@/components/google-icon";
 import { authClient } from "@/lib/auth-client";
 import { isDevAuthBypassEnabled } from "@/lib/dev-auth";
 
-/** Decoration only: the form never waits for it, nor breaks if it fails to load. */
-const WireScene = lazy(() =>
-	import("@/components/login/wire-scene").catch(() => ({
-		default: () => <></>,
-	})),
-);
+/** Decoration only: the form never waits for it, nor breaks if it fails. */
+const WireScene = lazy(() => import("@/components/login/wire-scene"));
 
 /** True when an MCP/OAuth client sent the user here to sign in (signed query). */
 function isOAuthAuthorizeFlow() {
@@ -72,12 +73,17 @@ function RouteComponent() {
 		>
 			<section
 				data-testid="login-promo-column"
-				className="h-[clamp(210px,min(58svh,100svh-292px),520px)] w-full shrink-0 lg:h-auto lg:min-h-full lg:w-1/2 lg:p-4"
+				className="h-[clamp(210px,min(58svh,100svh-292px),520px)] w-full shrink-0 sideways:hidden lg:h-auto lg:min-h-full lg:w-1/2 lg:p-4"
 			>
 				<div className="relative isolate size-full overflow-hidden lg:rounded-3xl lg:bg-card">
-					<Suspense>
-						<WireScene owlMood={isButtonActive ? "attentive" : "idle"} />
-					</Suspense>
+					<CatchBoundary
+						errorComponent={() => null}
+						getResetKey={() => "scene"}
+					>
+						<Suspense>
+							<WireScene owlMood={isButtonActive ? "attentive" : "idle"} />
+						</Suspense>
+					</CatchBoundary>
 					<p className="pointer-events-none absolute top-[max(44px,env(safe-area-inset-top))] left-6 max-w-[13ch] text-3xl leading-[1.05] font-[750] tracking-[-0.035em] text-balance text-white shorter:top-[max(22px,env(safe-area-inset-top))] shorter:text-2xl lg:top-12 lg:left-12 lg:text-[clamp(2.5rem,3.6vw,3.25rem)]">
 						Seu dinheiro, sem barulho.
 					</p>
@@ -88,13 +94,13 @@ function RouteComponent() {
 
 			<section
 				data-testid="login-auth-column"
-				className="relative -mt-3 flex w-full flex-1 flex-col items-center justify-center px-5 pb-[max(16px,env(safe-area-inset-bottom))] lg:mt-0 lg:w-1/2 lg:py-10"
+				className="relative -mt-3 flex w-full flex-1 flex-col items-center justify-center px-5 pb-[max(16px,env(safe-area-inset-bottom))] sideways:mt-0 sideways:pt-4 lg:mt-0 lg:w-1/2 lg:py-10"
 			>
 				<div className="flex w-full max-w-86 flex-col items-center text-center">
 					{/* The symbol artboard has empty space above and below the face. */}
 					<AppSymbol className="-mt-4 -mb-1.5 size-22 [--symbol-eyelid:var(--mascot-eyelid)] short:-mt-3.5 short:size-19 lg:-mt-5 lg:-mb-2 lg:size-28" />
 					<AppWordmark className="mt-3 h-auto w-18.5 overflow-visible short:mt-2.5 short:w-16 lg:mt-4 lg:w-23.5" />
-					<h1 className="mt-6 text-3xl leading-[1.1] font-[750] tracking-[-0.03em] whitespace-nowrap short:mt-4 lg:mt-9.5 lg:text-[2rem]">
+					<h1 className="mt-6 text-3xl leading-[1.1] font-[750] tracking-[-0.03em] short:mt-4 lg:mt-9.5 lg:text-[2rem]">
 						Bem-vindo de volta
 					</h1>
 					<p className="mt-2 text-base leading-snug text-balance text-muted-foreground lg:mt-2.5 lg:text-[1.0625rem]">

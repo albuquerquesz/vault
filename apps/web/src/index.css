@@ -3,6 +3,8 @@
 /* Login below the desktop layout, on phones that are not tall. */
 @custom-variant short (@media (width < 64rem) and (height <= 700px));
 @custom-variant shorter (@media (width < 64rem) and (height <= 640px));
+/* Phone on its side: only the form fits. */
+@custom-variant sideways (@media (width < 64rem) and (height <= 500px));
 
 input[type="number"]::-webkit-inner-spin-button,
 input[type="number"]::-webkit-outer-spin-button {

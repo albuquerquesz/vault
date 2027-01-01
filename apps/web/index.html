@@ -14,14 +14,14 @@
     <meta name="description" content="Controle financeiro pessoal com clareza." />
     <title>%APP_NAME%</title>
     <script>
-      // Before the first paint: the login is always dark, the rest follows the saved theme.
+      // Before the first paint: login and its error are always dark, the rest follows the saved theme.
       (() => {
         let theme = "dark";
         try {
           theme = localStorage.getItem("vite-ui-theme") || theme;
         } catch {}
         const isDark =
-          location.pathname === "/login" ||
+          /^\/(login|auth\/error)\/*$/.test(location.pathname) ||
           theme === "dark" ||
           (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
         if (!isDark) return;
