@@ -16,6 +16,7 @@ import {
 } from "@/components/shared/interactive-chart";
 import { formatAmount, Money } from "@/components/shared/money";
 import type { InvestmentSnapshot } from "@/features/finance/investments-sdk";
+import { getChangePeriod } from "./change-period";
 
 const SCALE_WIDTH = 66;
 
@@ -31,6 +32,7 @@ export function InvestmentsChart({ snapshots }: { snapshots: InvestmentSnapshot[
 	const scale = getScale(snapshots.map((snapshot) => snapshot.totalBalance));
 	const lowest = scale[0];
 	const highest = scale[scale.length - 1];
+	const changePeriod = getChangePeriod(snapshots[lastIndex - 1].month, snapshots[lastIndex].month);
 	const change = snapshots[lastIndex].totalBalance - snapshots[lastIndex - 1].totalBalance;
 
 	return (
@@ -87,7 +89,7 @@ export function InvestmentsChart({ snapshots }: { snapshots: InvestmentSnapshot[
 						content:
 							index === lastIndex ? (
 								<>
-									<Money value={change} /> <span className="font-bold">no mês</span>
+									<Money value={change} /> <span className="font-bold">{changePeriod}</span>
 								</>
 							) : (
 								<>
