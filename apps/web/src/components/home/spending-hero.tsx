@@ -152,6 +152,14 @@ export function SpendingHero({
 					})}
 				/>
 			) : null}
+			{!expenses.data && expenses.isError ? (
+				<div className="mt-3 mb-1.5">
+					<SectionError
+						message="Não foi possível carregar o gráfico de gastos."
+						onRetry={() => expenses.refetch()}
+					/>
+				</div>
+			) : null}
 		</HeroCard>
 	);
 }
