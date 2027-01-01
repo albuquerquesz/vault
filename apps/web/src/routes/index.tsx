@@ -1,5 +1,5 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { FinancialDashboard } from "@/components/financial-dashboard";
+import { HomePage } from "@/components/home/home-page";
 import { authClient } from "@/lib/auth-client";
 import { isDevAuthBypassEnabled } from "@/lib/dev-auth";
 
@@ -12,9 +12,5 @@ export const Route = createFileRoute("/")({
 			throw redirect({ to: "/login", replace: true });
 		}
 	},
-	component: RouteComponent,
+	component: HomePage,
 });
-
-function RouteComponent() {
-	return <FinancialDashboard />;
-}
