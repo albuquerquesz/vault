@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@vault/ui/components/button";
-import { Input } from "@vault/ui/components/input";
 import { Label } from "@vault/ui/components/label";
 import {
 	Select,
@@ -10,215 +9,154 @@ import {
 	SelectTrigger,
 	SelectValue,
 } from "@vault/ui/components/select";
-import {
-	Sheet,
-	SheetContent,
-	SheetDescription,
-	SheetFooter,
-	SheetHeader,
-	SheetTitle,
-} from "@vault/ui/components/sheet";
 import { Textarea } from "@vault/ui/components/textarea";
-import {
-	ToggleGroup,
-	ToggleGroupItem,
-} from "@vault/ui/components/toggle-group";
-import { ArrowDownIcon, ArrowUpIcon, BanknoteIcon, PlusIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type FormEvent, useId, useState } from "react";
 import { toast } from "sonner";
+import {
+	maskMonthlySpendingGoalInput,
+	parseMonthlySpendingGoalInput,
+} from "@/components/monthly-spending-goal-utils";
+import { Field } from "@/components/shared/field";
+import { getDayOf, getDaysInMonth, getToday } from "@/components/shared/finance-dates";
+import { SegmentedControl } from "@/components/shared/segmented-control";
+import { TaskSheet } from "@/components/shared/task-sheet";
 import {
 	type CreateManualTransactionInput,
 	useCreateManualTransaction,
 } from "@/features/finance/sdk";
 
-const expenseCategories = [
-	"Moradia",
-	"Alimentação",
-	"Transporte",
-	"Saúde",
-	"Lazer",
-	"Outros",
-];
-
-const incomeCategories = [
-	"Salário",
-	"Freelance",
-	"Investimentos",
-	"Reembolso",
-	"Outros",
-];
-
 type TransactionKind = CreateManualTransactionInput["kind"];
 
+const KIND_OPTIONS: { value: TransactionKind; label: string }[] = [
+	{ value: "expense", label: "Despesa" },
+	{ value: "income", label: "Receita" },
+];
+
+const CATEGORIES: Record<TransactionKind, string[]> = {
+	expense: ["Moradia", "Alimentação", "Transporte", "Saúde", "Lazer", "Outros"],
+	income: ["Salário", "Freelance", "Investimentos", "Reembolso", "Outros"],
+};
+
 function getDefaultDateForMonth(month: string) {
-	const now = new Date();
-	const [year, monthIndex] = month.split("-").map(Number);
-	const lastDay = new Date(year, monthIndex, 0).getDate();
-	const day = Math.min(now.getDate(), lastDay);
+	const day = Math.min(getDayOf(getToday()), getDaysInMonth(month));
 	return `${month}-${String(day).padStart(2, "0")}`;
 }
 
-export function CreateTransactionSheet({ month }: { month: string }) {
-	const [open, setOpen] = useState(false);
-	const [kind, setKind] = useState<TransactionKind>("expense");
-	const [date, setDate] = useState(() => getDefaultDateForMonth(month));
-	const [amount, setAmount] = useState("");
-	const [category, setCategory] = useState(expenseCategories[0]);
-	const [note, setNote] = useState("");
+export function CreateTransactionSheet({
+	month,
+	open,
+	onOpenChange,
+}: {
+	month: string;
+	open: boolean;
+	onOpenChange: (open: boolean) => void;
+}) {
+	return (
+		<TaskSheet
+			description="Registra uma entrada ou saída em dinheiro físico, que não vem do banco."
+			onOpenChange={onOpenChange}
+			open={open}
+			title="Nova transação"
+		>
+			<CreateTransactionForm month={month} onDone={() => onOpenChange(false)} />
+		</TaskSheet>
+	);
+}
+
+function CreateTransactionForm({ month, onDone }: { month: string; onDone: () => void }) {
+	const formId = useId();
 	const createTransaction = useCreateManualTransaction(month);
-	const categories = kind === "expense" ? expenseCategories : incomeCategories;
+	const [kind, setKind] = useState<TransactionKind>("expense");
+	const [amount, setAmount] = useState("");
+	const [date, setDate] = useState(() => getDefaultDateForMonth(month));
+	const [category, setCategory] = useState(CATEGORIES.expense[0]);
+	const [note, setNote] = useState("");
 
-	useEffect(() => {
-		setCategory(categories[0] ?? "Outros");
-	}, [kind]);
-
-	useEffect(() => {
-		if (open) setDate(getDefaultDateForMonth(month));
-	}, [month, open]);
-
-	function resetForm() {
-		setKind("expense");
-		setDate(getDefaultDateForMonth(month));
-		setAmount("");
-		setCategory(expenseCategories[0]);
-		setNote("");
+	function changeKind(next: TransactionKind) {
+		setKind(next);
+		setCategory(CATEGORIES[next][0]);
 	}
 
-	async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+	async function submit(event: FormEvent) {
 		event.preventDefault();
-		const parsedAmount = Number(amount.replace(",", "."));
-		if (!date || !Number.isFinite(parsedAmount) || parsedAmount <= 0) {
-			toast.error("Informe um valor válido e uma data.");
+		const value = parseMonthlySpendingGoalInput(amount);
+		if (!date || !(value > 0)) {
+			toast.error("Informe um valor maior que zero e uma data.");
 			return;
 		}
-
 		try {
 			await createTransaction.mutateAsync({
 				kind,
 				date,
-				amount: parsedAmount,
+				amount: value,
 				category,
 				note: note.trim() || undefined,
 			});
-			toast.success(kind === "expense" ? "Despesa adicionada" : "Receita adicionada");
-			resetForm();
-			setOpen(false);
+			toast.success(kind === "expense" ? "Despesa adicionada." : "Receita adicionada.");
+			onDone();
 		} catch {
-			toast.error("Não foi possível salvar o lançamento.");
+			// The global mutation handler shows the error.
 		}
 	}
 
 	return (
-		<>
-			<Button aria-label="Adicionar lançamento" onClick={() => setOpen(true)} variant="default">
-				<PlusIcon data-icon="inline-start" />
-				Adicionar
+		<form className="grid gap-4" onSubmit={submit}>
+			<SegmentedControl
+				label="Tipo"
+				onValueChange={changeKind}
+				options={KIND_OPTIONS}
+				value={kind}
+			/>
+			<Field
+				autoFocus
+				className="h-[60px] text-[1.5625rem] font-semibold md:text-[1.5625rem]"
+				inputMode="decimal"
+				label="Valor"
+				onChange={(event) => setAmount(maskMonthlySpendingGoalInput(event.target.value))}
+				placeholder="R$ 0,00"
+				required
+				value={amount}
+			/>
+			<div className="grid grid-cols-2 items-end gap-3">
+				<Field
+					label="Data"
+					onChange={(event) => setDate(event.target.value)}
+					required
+					type="date"
+					value={date}
+				/>
+				<div className="min-w-0 space-y-1.5">
+					<Label htmlFor={`${formId}-category`}>Categoria</Label>
+					<Select onValueChange={(next) => next && setCategory(next)} value={category}>
+						<SelectTrigger
+							className="h-12 w-full data-[size=default]:h-12"
+							id={`${formId}-category`}
+						>
+							<SelectValue />
+						</SelectTrigger>
+						<SelectContent>
+							{CATEGORIES[kind].map((option) => (
+								<SelectItem key={option} value={option}>
+									{option}
+								</SelectItem>
+							))}
+						</SelectContent>
+					</Select>
+				</div>
+			</div>
+			<div className="space-y-1.5">
+				<Label htmlFor={`${formId}-note`}>Nota (opcional)</Label>
+				<Textarea
+					id={`${formId}-note`}
+					maxLength={280}
+					onChange={(event) => setNote(event.target.value)}
+					placeholder="Ex.: feira de terça"
+					value={note}
+				/>
+			</div>
+			<Button className="h-[50px]" disabled={createTransaction.isPending} type="submit">
+				{createTransaction.isPending ? "Salvando..." : "Salvar"}
 			</Button>
-
-			<Sheet open={open} onOpenChange={setOpen}>
-				<SheetContent
-					className="data-[side=right]:w-full sm:data-[side=right]:w-3/4 sm:max-w-md"
-					side="right"
-				>
-					<SheetHeader className="border-b px-5 py-5 sm:px-6">
-						<SheetTitle className="text-lg">Novo lançamento</SheetTitle>
-						<SheetDescription>
-							Registre uma entrada ou saída que não veio do Pluggy.
-						</SheetDescription>
-					</SheetHeader>
-
-					<form className="flex min-h-0 flex-1 flex-col" onSubmit={handleSubmit}>
-						<div className="flex-1 space-y-5 overflow-y-auto px-5 py-5 sm:px-6">
-							<div className="flex items-center gap-3 rounded-xl border border-border/70 bg-muted/20 px-3.5 py-3">
-								<div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-foreground/10 text-foreground">
-									<BanknoteIcon aria-hidden className="size-4" />
-								</div>
-								<div className="min-w-0">
-									<p className="text-sm font-medium">Dinheiro físico</p>
-									<p className="text-xs text-muted-foreground">Origem deste lançamento</p>
-								</div>
-							</div>
-							<div className="grid gap-2">
-								<Label>Tipo</Label>
-								<ToggleGroup
-									aria-label="Tipo de lançamento"
-									className="grid w-full grid-cols-2 gap-2"
-									onValueChange={(values) => {
-										const next = values[0];
-										if (next === "expense" || next === "income") setKind(next);
-									}}
-									value={[kind]}
-								>
-									<ToggleGroupItem className="h-11 rounded-md border" value="expense">
-										<ArrowDownIcon data-icon="inline-start" />
-										Despesa
-									</ToggleGroupItem>
-									<ToggleGroupItem className="h-11 rounded-md border" value="income">
-										<ArrowUpIcon data-icon="inline-start" />
-										Receita
-									</ToggleGroupItem>
-								</ToggleGroup>
-							</div>
-
-							<div className="grid gap-2">
-								<Label htmlFor="manual-transaction-amount">Valor</Label>
-								<Input
-									aria-describedby="manual-transaction-amount-help"
-									autoFocus
-									className="h-12 rounded-md text-lg tabular-nums"
-									id="manual-transaction-amount"
-									inputMode="decimal"
-									min="0.01"
-									onChange={(event) => setAmount(event.target.value)}
-									placeholder="0,00"
-									step="0.01"
-									type="number"
-									value={amount}
-								/>
-								<p className="text-xs text-muted-foreground" id="manual-transaction-amount-help">
-									Digite sempre um valor positivo. O tipo define o sentido do lançamento.
-								</p>
-							</div>
-
-							<div className="grid gap-2 sm:grid-cols-2">
-								<div className="grid gap-2">
-									<Label htmlFor="manual-transaction-date">Data</Label>
-									<Input className="h-11 rounded-md" id="manual-transaction-date" onChange={(event) => setDate(event.target.value)} type="date" value={date} />
-								</div>
-								<div className="grid gap-2">
-									<Label htmlFor="manual-transaction-category">Categoria</Label>
-									<Select onValueChange={(value) => value && setCategory(value)} value={category}>
-										<SelectTrigger className="h-11 w-full rounded-md" id="manual-transaction-category">
-											<SelectValue />
-										</SelectTrigger>
-										<SelectContent>
-											{categories.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
-										</SelectContent>
-									</Select>
-								</div>
-							</div>
-
-							<div className="grid gap-2">
-								<Label htmlFor="manual-transaction-note">Observação</Label>
-								<Textarea
-									className="min-h-24 rounded-md text-sm"
-									id="manual-transaction-note"
-									maxLength={280}
-									onChange={(event) => setNote(event.target.value)}
-									placeholder="Ex.: pagamento de freelance"
-									value={note}
-								/>
-							</div>
-						</div>
-
-						<SheetFooter className="border-t px-5 py-4 sm:px-6">
-							<Button className="h-11 w-full" disabled={createTransaction.isPending} type="submit">
-								{createTransaction.isPending ? "Salvando..." : kind === "expense" ? "Salvar despesa" : "Salvar receita"}
-							</Button>
-						</SheetFooter>
-					</form>
-				</SheetContent>
-			</Sheet>
-		</>
+		</form>
 	);
 }
