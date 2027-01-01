@@ -90,7 +90,6 @@ export function ExpensesPage() {
 				<CardHeader className="flex flex-row items-center justify-between gap-4">
 					<CardTitle
 						className="text-2xl"
-						style={{ fontFamily: '"Space Grotesk", sans-serif' }}
 					>
 						Lista de despesas
 					</CardTitle>

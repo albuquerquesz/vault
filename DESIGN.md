@@ -1,5 +1,5 @@
 ---
-name: Vault
+name: Raul
 description: Calm financial control for developers.
 mode: scan
 register: product
@@ -13,53 +13,53 @@ brandPersonality:
   - minimalist
   - confident
 colors:
-  paper-canvas: "oklch(1 0 0)"
-  ink-text: "oklch(0.145 0 0)"
-  quiet-surface: "oklch(0.97 0 0)"
-  divider-line: "oklch(0.922 0 0)"
-  muted-annotation: "oklch(0.556 0 0)"
-  focus-ring-light: "oklch(0.708 0 0)"
-  warning-cut: "oklch(0.58 0.22 27)"
-  night-canvas: "oklch(0.145 0 0)"
-  night-ink: "oklch(0.985 0 0)"
-  night-panel: "oklch(0.205 0 0)"
-  night-secondary-surface: "oklch(0.269 0 0)"
-  night-divider-line: "oklch(1 0 0 / 10%)"
-  focus-ring-dark: "oklch(0.556 0 0)"
-  auth-accent-signal: "oklch(0.488 0.243 264.376)"
-  chart-fog: "oklch(0.92 0 0)"
-  chart-mist: "oklch(0.78 0 0)"
-  chart-slate: "oklch(0.62 0 0)"
-  chart-graphite: "oklch(0.48 0 0)"
-  chart-carbon: "oklch(0.34 0 0)"
+  paper-canvas: "#ffffff"
+  ink-text: "#0a0a0a"
+  quiet-surface: "#f4f4f5"
+  divider-line: "#e4e4e7"
+  muted-annotation: "#67676d"
+  warning-cut: "#c2184f"
+  positive-light: "#007742"
+  night-canvas: "#000000"
+  night-ink: "#fafafa"
+  night-panel: "#0b0b0c"
+  night-secondary-surface: "#1a1a1c"
+  night-divider-line: "#242427"
+  night-muted-annotation: "#a3a3a8"
+  damasco: "#ffad85"
+  damasco-text-light: "#b5420f"
+  damasco-line-light: "#e96b35"
+  damasco-soft-light: "#ffe6da"
+  damasco-soft-dark: "#33231b"
 typography:
-  display:
-    fontFamily: "\"Space Grotesk\", \"Inter Variable\", sans-serif"
-    fontSize: "2.25rem"
-    fontWeight: 600
+  amount:
+    fontFamily: "\"Urbanist Variable\", sans-serif"
+    fontSize: "clamp(2.625rem, 13.4vw, 3.25rem)"
+    fontWeight: 750
     lineHeight: 1.1
-    letterSpacing: "-0.03em"
+    letterSpacing: "-0.035em"
   headline:
-    fontFamily: "\"Space Grotesk\", \"Inter Variable\", sans-serif"
-    fontSize: "2rem"
-    fontWeight: 600
+    fontFamily: "\"Urbanist Variable\", sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 750
     lineHeight: 1.15
-    letterSpacing: "-0.02em"
+    letterSpacing: "-0.025em"
   title:
-    fontFamily: "\"Inter Variable\", sans-serif"
+    fontFamily: "\"Urbanist Variable\", sans-serif"
+    fontSize: "1.1875rem"
+    fontWeight: 750
+    lineHeight: 1.25
+    letterSpacing: "-0.02em"
+  body:
+    fontFamily: "\"Urbanist Variable\", sans-serif"
     fontSize: "1rem"
     fontWeight: 500
-    lineHeight: 1.4
-  body:
-    fontFamily: "\"Inter Variable\", sans-serif"
-    fontSize: "0.875rem"
-    fontWeight: 400
     lineHeight: 1.5
   label:
-    fontFamily: "\"Inter Variable\", sans-serif"
-    fontSize: "0.75rem"
+    fontFamily: "\"Urbanist Variable\", sans-serif"
+    fontSize: "0.8125rem"
     fontWeight: 500
-    lineHeight: 1.3
+    lineHeight: 1.35
 rounded:
   sm: "0.375rem"
   md: "0.5rem"
@@ -73,97 +73,112 @@ components:
     backgroundColor: "{colors.ink-text}"
     textColor: "{colors.paper-canvas}"
     typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "0.5rem 0.75rem"
-    height: "2.25rem"
+    rounded: "{rounded.lg}"
+    padding: "0 1rem"
+    height: "2.75rem"
   button-outline:
     backgroundColor: "{colors.paper-canvas}"
     textColor: "{colors.ink-text}"
     typography: "{typography.label}"
-    rounded: "{rounded.md}"
-    padding: "0.5rem 0.625rem"
-    height: "2rem"
+    rounded: "{rounded.lg}"
+    padding: "0 1rem"
+    height: "2.75rem"
   card-panel:
     backgroundColor: "{colors.paper-canvas}"
     textColor: "{colors.ink-text}"
     typography: "{typography.body}"
-    rounded: "{rounded.lg}"
+    rounded: "{rounded.2xl}"
     padding: "1rem"
   input-field:
     backgroundColor: "{colors.paper-canvas}"
     textColor: "{colors.ink-text}"
     typography: "{typography.body}"
-    rounded: "{rounded.md}"
-    padding: "0.5rem 0.625rem"
-    height: "2rem"
+    rounded: "{rounded.lg}"
+    padding: "0 0.875rem"
+    height: "2.75rem"
   nav-item-active:
-    backgroundColor: "{colors.quiet-surface}"
-    textColor: "{colors.ink-text}"
-    typography: "{typography.title}"
-    rounded: "{rounded.2xl}"
-    padding: "0.75rem 1rem"
+    backgroundColor: "{colors.damasco-soft-light}"
+    textColor: "{colors.damasco-text-light}"
+    typography: "{typography.label}"
+    rounded: "9999px"
+    padding: "0 0.875rem"
 ---
 
 ## Overview
 
 **Creative North Star: "Silent Control Panel"**
 
-Vault is a calm, task-first financial tool for developers. The primary language belongs to the authenticated product: shell, sidebar, header, dashboard cards, tables, inputs, buttons, and settings flows. It should feel visually quiet, technically fluent, and operational rather than promotional, with the clarity of Efferd and the restraint of Vercel filtered through Vault's own precise, minimalist, confident tone.
+Raul is a calm, task-first financial tool for developers. The displayed name comes from one constant, `APP_NAME` in `packages/config/brand.js`; never write it by hand in a screen. The logo is a drawing and must be replaced along with it (see Brand). Internal names (packages, cookies, storage keys, MCP tools, domains) still say `vault` on purpose.
 
-The system is flat and restrained by default. Depth comes from contrast, borders, panel separation, sticky structure, tabular data rhythm, and rare shadow use instead of decorative glow. Hero or marketing motifs are not the default system vocabulary. The login screen is a secondary surface: darker, more branded, slightly more atmospheric, but still disciplined enough to hand the user back into the product without a visual reset.
+The primary language belongs to the authenticated product: top navigation, hero cards, panels, lists, sheets, and settings. Every main screen answers one question with one large amount and one chart, then lists the details below. Login and full-screen messages are secondary surfaces where the owl has more room.
 
-This system explicitly rejects crypto neon, corporate banking blue, and bloated SaaS-card dashboards. Numbers are operational data, not decoration. Accent is sparse, hierarchy is earned through typography and spacing, and every surface should reduce financial noise instead of adding it.
+This system rejects crypto neon, corporate banking blue, and bloated SaaS-card dashboards. Numbers are operational data, not decoration. Accent is sparse, and every surface should reduce financial noise instead of adding it.
+
+## Brand
+
+The mascot is an owl. Use `Mascot` from `apps/web/src/components/brand/mascot.tsx`, and choose the drawing by what is happening through `getMascotExpression(moment)`:
+
+- **Tranquilo** (`calm`): beside the bills sentence on Início, and on login.
+- **Atento** (`alert`): errors and warnings that take the whole screen or its main data.
+- **Satisfeito** (`satisfied`): completed goals and good news, such as no installment left.
+
+The owl is decorative (`aria-hidden`), still, and never covers a number. Neutral empty states, such as "no goal yet", have no owl. Small sizes use `AppSymbol` (eyes and beak); next to the name, `AppLogo`, which pairs it with `AppWordmark`, the drawn "raul" whose "a" repeats the eye. Never typeset the name beside the symbol.
+
+Changing the product name takes two steps: `APP_NAME`, which covers every text and the accessible name of the logo, and the drawing in `app-wordmark.tsx`, which does not follow the constant and must be redrawn.
+
+The app icon is `public/icons/app-*-v4.png`.
 
 ## Colors
 
-Vault uses a restrained, mostly neutral product palette with one sparse accent role. The core experience is monochrome-leaning: paper and night canvases, quiet panel surfaces, divider lines, muted annotations, and grayscale chart bands. The accent exists to mark focus, selected states, and the darker branded-auth moments, not to wash the interface.
+The palette is neutral: white or black canvas, quiet panels, thin borders. One accent, **Damasco**, marks the current place, links, focus, and the line of a chart. It is `#ffad85` in the dark theme. On white it has no contrast for text, so the light theme uses `brand-text` and `brand-line`, which are darker.
 
-Primary neutrals are `paper-canvas`, `ink-text`, `quiet-surface`, and `divider-line` in light mode, then `night-canvas`, `night-ink`, `night-panel`, and `night-divider-line` in dark mode. `muted-annotation` carries secondary copy and low-emphasis data. `chart-fog` through `chart-carbon` define the default analytical grayscale for charts before category color is introduced. `warning-cut` is reserved for destructive or error messaging only.
+- `brand-text`: links, active navigation, focus ring.
+- `brand-line` and `brand-area`: the main series of a chart.
+- `brand-soft`: background of the active navigation item.
+- `positive`, `warning`, `destructive`: money in, close to a limit, and past a limit or removal. Always with words, never color alone.
+- `category-1` to `category-8`: one fixed tone for each category (`getCategoryStyle`), in the tile and in the segmented bar.
 
-`auth-accent-signal` is the one intentional chromatic break in the documented token set. Use it sparingly for current selection, focus-adjacent affordances, or secondary branded-auth framing. Do not turn it into a theme wash. The login route can borrow darker zinc surfaces and this accent posture, but the authenticated app should remain predominantly neutral.
+The source of truth is `packages/ui/src/styles/globals.css`. Do not use Tailwind palette classes such as `text-red-500`.
 
-**The Quiet Signal Rule.** Accent should occupy a small fraction of any given screen. If a dashboard still reads as "accent-colored" from a distance, it is overused.
+**The Quiet Signal Rule.** Accent should occupy a small fraction of any given screen. If a screen reads as orange from a distance, it is overused. Primary buttons stay black or white.
 
 ## Typography
 
-Inter is the body and system UI default. It should carry labels, table rows, inputs, buttons, and dense operational copy because it keeps the product familiar and trustworthy under repeated use. Space Grotesk is the explicit heading and display accent already present in the app, used for route titles, settings headings, and selected moments that need more identity without making the interface theatrical.
+Urbanist is the only family, self-hosted in `packages/ui/src/fonts`. Hierarchy comes from size and weight, not from a second font.
 
-The hierarchy stays tight and product-native. `display` and `headline` are Space Grotesk roles for welcome states, page titles, and modal headings. `title`, `body`, and `label` stay in Inter to keep controls, metadata, and data tables stable. Body copy should generally stay within 65 to 75 characters when it becomes paragraph text, but dense tabular and dashboard contexts can run tighter.
-
-**The Operational Typography Rule.** Display styling belongs on headings only. Do not use Space Grotesk for buttons, small labels, table cells, or form controls.
+Amounts use `Money` (or `HeroMoney` for the single large one): the integer part is heavy, while "R$" and the cents are smaller. Both respect the hide-values preference, so do not format an amount by hand in a screen.
 
 ## Elevation
 
-Vault is flat by default. Most surfaces should sit on the same plane and separate through border lines, tonal shifts, sticky framing, and controlled spacing. The shared card and shell primitives already lean this way: rings and borders do most of the work, while shadows appear as a minor assist on overlays or inset shell framing rather than a constant effect.
-
-Dialogs, sheets, and login testimonial framing can use one restrained lift to establish focus, but standard dashboard cards, settings sections, and table containers should not look stacked or floating. If a surface needs emphasis, solve it with structure first, not blur or glow.
-
-**The Flat-By-Default Rule.** Resting product surfaces stay flat. Shadow is a state or overlay tool, never the default personality of the dashboard.
+Flat by default. Panels separate through borders and spacing. Only the mobile bar, menus, and sheets have a shadow or sit on a raised tone.
 
 ## Components
 
-Buttons are compact, direct, and familiar. Primary actions use the dark-ink fill against light text in light mode, or the inverse high-contrast pairing in dark mode. Outline and ghost buttons stay quiet, relying on border, hover contrast, and text clarity instead of filled color. Rounded corners should follow the existing `md` to `2xl` scale depending on context, with product buttons generally landing in the smaller half of the scale.
+The shared kit lives in `apps/web/src/components/shared`:
 
-Cards and panels are structural containers, not decorative trophies. The shared `Card` primitive is square by default, while Vault's local product surfaces often soften this into `2xl` or `3xl` radii for settings sections and dashboard groupings. Use borders, muted backgrounds, and measured padding to separate modules. Avoid nesting flashy card treatments inside other card treatments.
+- `HeroCard`: the question, the large amount, one supporting line, and the chart.
+- `Panel`, `LinkCard`, `InfoTile`, `DateTile`, `RowText`, `SegmentedBar`: everything below the hero.
+- `InteractiveChart`: charts with a day or month ruler, moved by pointer or arrow keys, with a spoken value.
+- `TaskSheet`: forms and options. It comes from the bottom on the phone and from the side on desktop. Removals end in `ConfirmActions`.
+- `EmptyPanel` and `ErrorPanel`: nothing to list, or the main data failed.
 
-Financial analytics use four shared app primitives: `FinancialPanel` for the neutral bordered surface, `FinanceMonthSelect` for month-scoped views, `FinanceMetricStrip` for compact period metrics, and `DataQueryToolbar` for search plus filters. A page may use one dark summary surface to establish period context; its operational panels remain light in light mode and token-driven in dark mode. Do not add shadows, blur, or internal scrolling to these resting data surfaces.
+Navigation is a centered pill in the header on desktop (from `lg`) and a floating bar on the phone, both built from `app-navigation.ts`. Screens set their title, month, and main action through `PageHeader`.
 
-Inputs are thin, legible, and operational. They should keep transparent or near-transparent fills, visible input borders, and a clear ring response on focus. Disabled and error states should remain explicit but restrained. Navigation follows the authenticated shell pattern first: persistent sidebar, compact sticky header, muted default text, stronger active states, and predictable mobile collapse. The login screen is secondary and may be darker, more branded, and more testimonial-driven, but it should not redefine the component baseline for the rest of the app.
+Touch targets are at least 44 px. Screens must work at 360 px without sideways scrolling.
 
 ## Do's and Don'ts
 
 ### Do:
 
-- Do keep the authenticated app as the default reference surface for new work: sidebar, header, dashboard panels, tables, forms, and settings.
-- Do use the existing OKLCH tokens in `packages/ui/src/styles/globals.css` as the canonical source of truth, even when Stitch warns about non-hex values.
-- Do convey depth through divider lines, tonal separation, tabular rhythm, sticky framing, and sparse overlay shadows.
-- Do use Inter for operational UI and reserve Space Grotesk for headings or display moments already established in the app.
-- Do keep charts and neutral surfaces mostly grayscale until a real semantic or data distinction needs color.
+- Do start a new screen from `PageHeader`, `HeroCard`, and `Panel`.
+- Do answer one question per hero.
+- Do write what is true: when a number leaves something out, the text next to it says so.
+- Do check both themes, hidden values, and the empty and error states.
 
 ### Don't:
 
-- Don't treat hero or marketing components as the default system vocabulary for the product UI.
 - Don't use crypto-style neon, glow-heavy, hype-driven interfaces.
 - Don't use generic blue corporate banking dashboards that feel bureaucratic or impersonal.
-- Don't use bloated SaaS dashboards filled with decorative cards, fake metrics, and visual noise that makes the product feel templated.
-- Don't turn `auth-accent-signal` into a full-screen brand wash, gradient habit, or decorative flourish across routine product surfaces.
+- Don't use bloated SaaS dashboards filled with decorative cards, fake metrics, and visual noise.
+- Don't put the owl over data, in lists, or in routine confirmations.
+- Don't wash a screen with Damasco or use it for primary buttons.

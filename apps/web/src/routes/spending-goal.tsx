@@ -1,15 +1,13 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { MonthlySpendingGoalPage } from "@/components/monthly-spending-goal-page";
 import { getMonthValue } from "@/features/finance/sdk";
+import { parseMonthSearch } from "@/lib/month-search";
 import { authClient } from "@/lib/auth-client";
 import { isDevAuthBypassEnabled } from "@/lib/dev-auth";
 
 export const Route = createFileRoute("/spending-goal")({
-	validateSearch: (search: Record<string, unknown>) => ({
-		month:
-			typeof search.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(search.month)
-				? search.month
-			: undefined,
+	validateSearch: (search): { month?: string } => ({
+		month: parseMonthSearch(search.month),
 	}),
 	beforeLoad: async () => {
 		if (isDevAuthBypassEnabled()) return;

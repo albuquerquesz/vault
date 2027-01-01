@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useMutation, useQueries, useQuery } from "@tanstack/react-query";
 import { apiFetch, queryClient } from "@/utils/api";
 
 // Mirrors GET /api/finance/goals/:id/plan and /contributions (spec 12).
@@ -36,13 +36,15 @@ function invalidateGoals() {
 	);
 }
 
-export function useGoalPlan(goal: {
+type PlannedGoal = {
 	id: string;
 	targetAmount: number;
 	currentAmount: number;
 	targetDate?: string | null;
-}) {
-	return useQuery({
+};
+
+function goalPlanOptions(goal: PlannedGoal) {
+	return {
 		// The amounts and the deadline are in the key so an edit refetches the plan.
 		queryKey: [
 			"goalPlan",
@@ -52,7 +54,15 @@ export function useGoalPlan(goal: {
 			goal.targetDate ?? null,
 		],
 		queryFn: () => apiFetch<GoalPlan>(`/api/finance/goals/${goal.id}/plan`),
-	});
+	};
+}
+
+export function useGoalPlan(goal: PlannedGoal) {
+	return useQuery(goalPlanOptions(goal));
+}
+
+export function useGoalPlans(goals: PlannedGoal[]) {
+	return useQueries({ queries: goals.map(goalPlanOptions) });
 }
 
 export function useGoalContributions(goalId: string, enabled = true) {

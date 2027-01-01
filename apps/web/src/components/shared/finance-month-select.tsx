@@ -37,8 +37,9 @@ export function FinanceMonthSelect({
 			}}
 		>
 			<SelectTrigger
+				aria-label={`Mês: ${selectedLabel}`}
 				className={cn(
-					"h-10 min-w-[140px] justify-center gap-2 rounded-md px-2 text-base [&>svg:last-of-type]:size-5",
+					"min-w-[140px] justify-center gap-2 rounded-md px-2 text-base [&>svg:last-of-type]:size-5",
 					tone === "dark"
 						? "border-0 bg-white/15 text-white hover:bg-white/20"
 						: "border-border/70 bg-muted/70 text-foreground hover:bg-muted",

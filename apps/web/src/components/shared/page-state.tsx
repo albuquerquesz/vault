@@ -47,7 +47,7 @@ export function ProgressBar({
 			aria-valuemax={100}
 			aria-valuemin={0}
 			aria-valuenow={Math.round(clamped)}
-			className="h-1.5 w-full overflow-hidden bg-muted"
+			className="h-1.5 w-full overflow-hidden rounded-full bg-muted"
 			role="progressbar"
 		>
 			<div

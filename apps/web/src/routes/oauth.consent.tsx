@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
+import { APP_NAME } from "@vault/config/brand.js";
 import { Button } from "@vault/ui/components/button";
 import { Checkbox } from "@vault/ui/components/checkbox";
 import { KeyRound, Loader2 } from "lucide-react";
 import { useState } from "react";
-import { VaultLogo } from "@/components/vault-logo";
+import { AppLogo } from "@/components/brand/app-logo";
 import { authClient } from "@/lib/auth-client";
 
 /** What each OAuth scope lets the connected app do, in the user's words. */
@@ -91,13 +92,13 @@ function RouteComponent() {
 	}
 
 	return (
-		<main className="flex min-h-0 w-full flex-1 items-center justify-center bg-white px-4 py-10 text-zinc-900">
+		<main className="flex min-h-0 w-full flex-1 items-center justify-center overflow-y-auto bg-background px-4 py-10 text-foreground">
 			<div className="w-full max-w-md space-y-6">
 				<div className="flex justify-center">
-					<VaultLogo showName={false} size="lg" />
+					<AppLogo />
 				</div>
 
-				<div className="space-y-5 rounded-2xl border border-zinc-200 p-6">
+				<div className="space-y-5 rounded-3xl border border-border bg-card p-6">
 					<div className="flex items-center gap-3">
 						{client.data?.logo_uri ? (
 							<img
@@ -106,21 +107,21 @@ function RouteComponent() {
 								src={client.data.logo_uri}
 							/>
 						) : (
-							<div className="flex size-10 items-center justify-center rounded-lg bg-zinc-100 text-zinc-600">
+							<div className="flex size-10 items-center justify-center rounded-lg bg-muted text-muted-foreground">
 								<KeyRound className="size-5" />
 							</div>
 						)}
 						<div className="min-w-0">
-							<h1 className="truncate text-lg font-semibold">
+							<h1 className="truncate text-xl font-[750] tracking-[-0.015em]">
 								{client.isPending ? "Carregando…" : clientName}
 							</h1>
-							<p className="text-sm text-zinc-500">
-								quer acessar sua conta do Vault
+							<p className="text-sm text-muted-foreground">
+								quer acessar sua conta do {APP_NAME}
 							</p>
 						</div>
 					</div>
 
-					<p className="text-sm leading-6 text-zinc-600">
+					<p className="text-sm leading-6 text-muted-foreground">
 						{mcpScopes.length > 0
 							? writesSelected.length > 0
 								? `Ao permitir, ${clientName} poderá consultar seus dados financeiros e fazer as alterações marcadas abaixo`
@@ -130,10 +131,10 @@ function RouteComponent() {
 					</p>
 
 					{identityScopes.length > 0 ? (
-						<ul className="space-y-1.5 text-sm text-zinc-700">
+						<ul className="space-y-1.5 text-sm text-foreground">
 							{identityScopes.map((item) => (
 								<li key={item} className="flex items-center gap-2">
-									<span className="size-1.5 rounded-full bg-zinc-400" />
+									<span className="size-1.5 rounded-full bg-muted-foreground" />
 									{SCOPE_LABELS[item] ?? item}
 								</li>
 							))}
@@ -141,13 +142,13 @@ function RouteComponent() {
 					) : null}
 
 					{mcpScopes.length > 0 ? (
-						<ul className="space-y-2.5 text-sm text-zinc-700">
+						<ul className="space-y-1 text-base text-foreground">
 							{mcpScopes.map((item) => {
 								const required = item === REQUIRED_SCOPE;
 								const checked = selectedMcp.includes(item);
 								return (
 									<li key={item}>
-										<label className="flex items-start gap-2.5">
+										<label className="flex min-h-11 items-start gap-3 py-1">
 											<Checkbox
 												checked={checked}
 												disabled={required || pending !== null}
@@ -163,7 +164,7 @@ function RouteComponent() {
 											<span>
 												{SCOPE_LABELS[item] ?? item}
 												{required ? (
-													<span className="text-zinc-400"> (necessário)</span>
+													<span className="text-muted-foreground"> (necessário)</span>
 												) : null}
 											</span>
 										</label>
@@ -174,7 +175,7 @@ function RouteComponent() {
 					) : null}
 
 					{error || client.error ? (
-						<p className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+						<p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">
 							{error ?? (client.error as Error).message}
 						</p>
 					) : null}
@@ -182,7 +183,7 @@ function RouteComponent() {
 					<div className="flex flex-col gap-3 sm:flex-row">
 						<Button
 							variant="outline"
-							className="flex-1"
+							className="sm:flex-1"
 							disabled={pending !== null}
 							onClick={() => respond(false)}
 						>
@@ -192,7 +193,7 @@ function RouteComponent() {
 							Negar
 						</Button>
 						<Button
-							className="flex-1"
+							className="sm:flex-1"
 							disabled={pending !== null || !clientId}
 							onClick={() => respond(true)}
 						>

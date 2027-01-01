@@ -1,3 +1,4 @@
+import { APP_NAME } from "@vault/config/brand.js";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { createMcpHandler } from "@modelcontextprotocol/server";
 import { eq } from "drizzle-orm";
@@ -113,7 +114,7 @@ export function registerMcpRoute(app: Hono) {
 	app.all("/api/mcp", async (c) => {
 		const auth = await authenticate(c.req.raw);
 		if (!auth) {
-			return unauthorized("Faça login no Vault para usar o MCP.");
+			return unauthorized(`Faça login no ${APP_NAME} para usar o MCP.`);
 		}
 		return mcpAccess.run({ scopes: auth.scopes }, () =>
 			mcpRequestUser.run(auth.user, () => handler.fetch(c.req.raw)),

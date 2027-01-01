@@ -3,6 +3,7 @@ import { createRouter, RouterProvider } from "@tanstack/react-router";
 import ReactDOM from "react-dom/client";
 
 import Loader from "./components/loader";
+import { NotFoundScreen, RouteErrorScreen } from "./components/route-messages";
 import { routeTree } from "./routeTree.gen";
 import { queryClient } from "./utils/api";
 import { registerPwa } from "./lib/pwa";
@@ -13,6 +14,8 @@ const router = createRouter({
 	defaultPreload: "intent",
 	scrollRestoration: true,
 	defaultPendingComponent: () => <Loader />,
+	defaultErrorComponent: RouteErrorScreen,
+	defaultNotFoundComponent: NotFoundScreen,
 	context: { queryClient },
 	Wrap: function WrapComponent({ children }: { children: React.ReactNode }) {
 		return (

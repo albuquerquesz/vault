@@ -1,15 +1,17 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
-import { CreditCardsPage } from "@/components/credit-cards-page";
+import { CreditCardsPage } from "@/components/cards/credit-cards-page";
+import { InstallmentsPage } from "@/components/cards/installments-page";
 import { getMonthValue } from "@/features/finance/sdk";
+import { parseMonthSearch } from "@/lib/month-search";
 import { authClient } from "@/lib/auth-client";
 import { isDevAuthBypassEnabled } from "@/lib/dev-auth";
 
+type CardsSearch = { month?: string; section?: "installments" };
+
 export const Route = createFileRoute("/cards")({
-	validateSearch: (search: Record<string, unknown>) => ({
-		month:
-			typeof search.month === "string" && /^\d{4}-(0[1-9]|1[0-2])$/.test(search.month)
-				? search.month
-				: undefined,
+	validateSearch: (search): CardsSearch => ({
+		month: parseMonthSearch(search.month),
+		section: search.section === "installments" ? "installments" : undefined,
 	}),
 	beforeLoad: async () => {
 		if (isDevAuthBypassEnabled()) return;
@@ -23,6 +25,7 @@ export const Route = createFileRoute("/cards")({
 });
 
 function RouteComponent() {
-	const { month } = Route.useSearch();
+	const { month, section } = Route.useSearch();
+	if (section === "installments") return <InstallmentsPage />;
 	return <CreditCardsPage initialMonth={month ?? getMonthValue()} />;
 }

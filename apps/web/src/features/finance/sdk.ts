@@ -181,8 +181,9 @@ export function getMonthValue(date = new Date()) {
 	return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}`;
 }
 
+/** Local day: in UTC, the evening in Brazil would already be tomorrow. */
 export function getTodayValue(date = new Date()) {
-	return date.toISOString().slice(0, 10);
+	return `${getMonthValue(date)}-${String(date.getDate()).padStart(2, "0")}`;
 }
 
 function invalidateFinanceMonthQueries(
@@ -196,6 +197,9 @@ function invalidateFinanceMonthQueries(
 		client.invalidateQueries({ queryKey: ["overview", month, today] }),
 		client.invalidateQueries({ queryKey: ["spendingGoal", month, today] }),
 		client.invalidateQueries({ queryKey: ["partialResult"] }),
+		// A transaction can settle a recurring bill and changes the projected balance.
+		client.invalidateQueries({ queryKey: ["recurring"] }),
+		client.invalidateQueries({ queryKey: ["projection"] }),
 	]);
 }
 

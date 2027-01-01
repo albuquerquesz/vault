@@ -1,4 +1,5 @@
 import { describe, expect, it, mock } from "bun:test";
+import { APP_NAME } from "@vault/config/brand.js";
 import type { NotifiqueClient } from "./notifique.js";
 import { sendPasswordResetEmail } from "./notifique.js";
 
@@ -7,7 +8,7 @@ describe("sendPasswordResetEmail", () => {
 		const send = mock(async (params: unknown, options: unknown) => {
 			expect(params).toMatchObject({
 				to: ["person@example.com"],
-				subject: "Reset your Vault password",
+				subject: `Redefina sua senha do ${APP_NAME}`,
 			});
 			expect(options).toEqual({
 				idempotencyKey:

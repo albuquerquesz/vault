@@ -1,3 +1,4 @@
+import { APP_NAME } from "@vault/config/brand.js";
 import { createHash } from "node:crypto";
 import { and, eq, lt, or, isNull } from "drizzle-orm";
 import webPush from "web-push";
@@ -74,7 +75,7 @@ export async function sendTestPush(userId: string, endpoint: string): Promise<"s
 	try {
 		webPush.setVapidDetails(env.VAPID_SUBJECT!, env.VAPID_PUBLIC_KEY!, env.VAPID_PRIVATE_KEY!);
 		await webPush.sendNotification(JSON.parse(decryptSecret(row.secret)) as BrowserSubscription,
-			JSON.stringify({ title: "Vault", body: "Notificações ativadas neste dispositivo.", url: "/settings" }),
+			JSON.stringify({ title: APP_NAME, body: "Notificações ativadas neste dispositivo.", url: "/settings" }),
 			{ TTL: 60 });
 		return "sent";
 	} catch (error) {

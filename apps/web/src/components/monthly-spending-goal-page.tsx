@@ -44,11 +44,11 @@ function GoalProgress({ target, spent }: { target: number; spent: number }) {
 				aria-valuemax={100}
 				aria-valuemin={0}
 				aria-valuenow={Math.min(percentage, 100)}
-				className="h-2 w-full overflow-hidden bg-muted"
+				className="h-2 w-full overflow-hidden rounded-full bg-muted"
 				role="progressbar"
 			>
 				<div
-					className={isOverTarget ? "h-full bg-destructive" : "h-full bg-primary"}
+					className={isOverTarget ? "h-full rounded-full bg-destructive" : "h-full rounded-full bg-brand-line"}
 					style={{ width: `${Math.min(percentage, 100)}%` }}
 				/>
 			</div>
@@ -108,10 +108,10 @@ export function MonthlySpendingGoalPage({ initialMonth }: { initialMonth?: strin
 	}
 
 	return (
-		<main className="mx-auto flex w-full max-w-5xl flex-col gap-5 py-5 sm:gap-8 sm:py-8">
+		<div className="mx-auto flex w-full max-w-5xl flex-col gap-5 py-5 sm:gap-8 sm:py-8">
 			<header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
 				<div>
-					<h1 className="font-display text-2xl font-semibold tracking-tight sm:text-4xl">Meta de gastos</h1>
+					<h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">Meta de gastos</h1>
 				</div>
 				<div className="w-full lg:w-auto">
 					<FinanceMonthSelect onValueChange={setMonth} options={monthOptions} value={month} />
@@ -180,7 +180,7 @@ export function MonthlySpendingGoalPage({ initialMonth }: { initialMonth?: strin
 								/>
 								<p className="text-xs leading-5 text-muted-foreground" id="monthly-spending-goal-hint">Este valor vale somente para {formatSpendingGoalMonth(month).toLowerCase()}.</p>
 							</div>
-							<div aria-live="polite" className="border bg-muted/30 p-4">
+							<div aria-live="polite" className="rounded-lg bg-muted p-4">
 								<p className="text-sm font-medium text-muted-foreground">Prévia do limite diário</p>
 								<p className="mt-1 text-xl font-semibold tabular-nums">
 									{previewDailyLimit === null ? "—" : formatMonthlySpendingGoal(previewDailyLimit)}
@@ -196,6 +196,6 @@ export function MonthlySpendingGoalPage({ initialMonth }: { initialMonth?: strin
 					</CardContent>
 				</Card>
 			)}
-		</main>
+		</div>
 	);
 }

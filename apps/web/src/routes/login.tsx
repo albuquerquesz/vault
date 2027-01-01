@@ -1,8 +1,9 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
+import { Button } from "@vault/ui/components/button";
+import { AppLogo } from "@/components/brand/app-logo";
+import { Mascot } from "@/components/brand/mascot";
+import { getMascotExpression } from "@/components/brand/mascot-expression";
 import { GoogleIcon } from "@/components/google-icon";
-import { Button as MovingBorderButton } from "@/components/ui/moving-border";
-import { VaultLogo } from "@/components/vault-logo";
-import { Waves } from "@/components/waves";
 import { authClient } from "@/lib/auth-client";
 import { isDevAuthBypassEnabled } from "@/lib/dev-auth";
 
@@ -59,55 +60,52 @@ function RouteComponent() {
 	return (
 		<main
 			data-testid="login-page"
-			className="flex min-h-0 w-full flex-1 bg-white px-0 pb-[env(safe-area-inset-bottom,0px)] text-zinc-900"
+			className="flex min-h-0 w-full flex-1 overflow-y-auto bg-background pb-[env(safe-area-inset-bottom,0px)] text-foreground"
 		>
 			<section
 				data-testid="login-auth-column"
-				className="flex min-h-0 w-full flex-col items-center justify-center px-4 py-10 sm:px-6 sm:py-12 lg:w-1/2"
+				className="flex min-h-full w-full flex-col items-center justify-center px-5 py-10 lg:w-1/2"
 			>
-				<div className="mx-auto w-full max-w-sm space-y-6">
-					<div className="flex flex-col items-center gap-8 text-center">
-						<VaultLogo showName={false} size="lg" />
-						<div className="space-y-4 sm:space-y-7">
-							<h1
-								className="text-3xl leading-tight font-semibold tracking-tight text-zinc-900 sm:text-5xl"
-								style={{ fontFamily: '"Space Grotesk", sans-serif' }}
-							>
-								Bem-vindo de volta!
-							</h1>
-							<p className="text-base leading-6 text-zinc-600 sm:text-xl sm:leading-7">
-								Entre para continuar de onde parou, ou comece agora
-								criando sua conta.
-							</p>
-						</div>
-					</div>
-
-					<div className="space-y-2">
-						<MovingBorderButton
-							borderRadius="0.75rem"
-							containerClassName="h-12 w-full p-[3px]"
-							borderClassName="bg-[radial-gradient(#18181b_40%,transparent_60%)]"
-							className="gap-2 border-zinc-200 bg-white text-sm font-medium text-zinc-800 hover:bg-zinc-50"
-							type="button"
+				<div className="w-full max-w-sm">
+					<Mascot
+						className="mx-auto size-40 lg:hidden"
+						crop="perched"
+						expression={getMascotExpression("daily")}
+					/>
+					<div className="rounded-3xl border border-border bg-card p-6 sm:p-8">
+						<AppLogo />
+						<h1 className="mt-7 text-[2rem] leading-[1.1] font-[750] tracking-[-0.03em]">
+							Bem-vindo de volta
+						</h1>
+						<p className="mt-2 text-[1.0625rem] leading-snug text-muted-foreground">
+							Entre para continuar de onde parou ou crie sua conta agora.
+						</p>
+						<Button
+							className="mt-7 h-13 w-full gap-3 text-base"
 							onClick={handleGoogleSignIn}
+							type="button"
 						>
-							<GoogleIcon className="size-5 self-center" />
-							Continue with Google
-						</MovingBorderButton>
+							<span className="grid size-7 place-items-center rounded-full bg-white">
+								<GoogleIcon className="size-4.5" />
+							</span>
+							Continuar com o Google
+						</Button>
 					</div>
 				</div>
 			</section>
 
 			<section
 				data-testid="login-promo-column"
-				className="relative hidden min-h-0 w-1/2 flex-col p-4 lg:flex"
+				className="hidden min-h-0 w-1/2 flex-col p-4 lg:flex"
 			>
-				<div className="relative min-h-0 flex-1 overflow-hidden rounded-2xl">
-					<Waves
-						data-testid="login-waves"
-						className="absolute inset-0"
-						backgroundColor="#000000"
-						strokeColor="#ffffff"
+				<div className="dark flex min-h-0 flex-1 flex-col justify-between overflow-hidden rounded-3xl border border-border bg-card px-12 pt-12 text-foreground">
+					<p className="max-w-[13ch] text-[3.25rem] leading-[1.05] font-[750] tracking-[-0.035em] text-balance">
+						Seu dinheiro, sem barulho.
+					</p>
+					<Mascot
+						className="mx-auto h-[min(58vh,34rem)] w-auto"
+						crop="perched"
+						expression={getMascotExpression("daily")}
 					/>
 				</div>
 			</section>
