@@ -1,7 +1,6 @@
 import { linkOptions, useLocation } from "@tanstack/react-router";
 import {
 	ArrowRightLeftIcon,
-	CalendarDaysIcon,
 	CreditCardIcon,
 	HouseIcon,
 	LandmarkIcon,
@@ -67,11 +66,6 @@ const SCREENS = {
 		icon: WalletIcon,
 		link: linkOptions({ to: "/spending-goal" }),
 	},
-	dailyExpenses: {
-		label: "Despesas diárias",
-		icon: CalendarDaysIcon,
-		link: linkOptions({ to: "/dashboard/daily-expenses" }),
-	},
 	connections: {
 		label: "Conexões",
 		icon: PlugIcon,
@@ -106,7 +100,6 @@ export const MORE_SCREENS = getScreens([
 	"projection",
 	"categories",
 	"spendingGoal",
-	"dailyExpenses",
 	"connections",
 	"settings",
 ]);
@@ -123,7 +116,6 @@ const SCREEN_BY_PATH: [string, ScreenId][] = [
 	["/projection", "projection"],
 	["/categories", "categories"],
 	["/spending-goal", "spendingGoal"],
-	["/dashboard/daily-expenses", "dailyExpenses"],
 	["/settings", "settings"],
 ];
 
