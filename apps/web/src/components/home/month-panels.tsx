@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useQueries } from "@tanstack/react-query";
 import { Skeleton } from "@vault/ui/components/skeleton";
 import { cn } from "@vault/ui/lib/utils";
-import { ArrowDownLeftIcon, ArrowUpRightIcon } from "lucide-react";
+import { ArrowDownLeftIcon, ArrowUpRightIcon, CreditCardIcon } from "lucide-react";
 import { maskMonetaryText, useMonetaryVisibility } from "@/components/monetary-visibility";
 import { CategoryTile } from "@/components/shared/category-visual";
 import {
@@ -18,6 +18,7 @@ import { Money } from "@/components/shared/money";
 import { ListSkeleton, SectionError } from "@/components/shared/page-state";
 import {
 	DateTile,
+	IconTile,
 	InfoTile,
 	Panel,
 	PanelLink,
@@ -31,64 +32,92 @@ import {
 	getYearMonths,
 	useFinancePartialResult,
 } from "@/features/finance/sdk";
-import { formatDueIn, getPendingBills, sumAmounts } from "./bills-notice";
+import { formatDueIn, getPendingBills, type OpenCardBill, sumAmounts } from "./bills-notice";
+
+type DueItem = { id: string; name: string; amount: number; dueDate: string | null };
+
+/** `items` is missing while loading or after an error. */
+type DueSource<Item> = { items: Item[] | undefined; isError: boolean; onRetry: () => void };
 
 export function DueBillsPanel({
-	items,
-	isError,
-	onRetry,
+	recurring,
+	cards,
 }: {
-	items: RecurringOccurrence[] | undefined;
-	isError: boolean;
-	onRetry: () => void;
+	recurring: DueSource<RecurringOccurrence>;
+	cards: DueSource<OpenCardBill>;
 }) {
-	const pending = getPendingBills(items ?? []);
+	const bills = getPendingBills(recurring.items ?? []);
+	const cardBills = cards.items ?? [];
+	const isLoading =
+		(!recurring.items && !recurring.isError) || (!cards.items && !cards.isError);
+	const isEmpty = bills.length === 0 && cardBills.length === 0;
 
 	return (
 		<Panel
-			action={pending.length > 0 ? <Money value={sumAmounts(pending)} /> : null}
+			action={bills.length > 0 ? <Money value={sumAmounts(bills)} /> : null}
 			title="A vencer"
 		>
-			<DueBillsList isError={isError} isPending={!items} onRetry={onRetry} pending={pending} />
+			{bills.length > 0 ? <DueList items={bills} /> : null}
+			{cardBills.length > 0 ? (
+				<section className={cn("mt-3", bills.length > 0 && "border-t border-border pt-3.5")}>
+					<div className="flex items-baseline justify-between gap-3">
+						<h3 className="font-semibold">
+							{cardBills.length === 1 ? "Fatura do cartão" : "Faturas dos cartões"}
+						</h3>
+						{cardBills.length > 1 ? <Money value={sumAmounts(cardBills)} /> : null}
+					</div>
+					<p className="mt-0.5 text-[0.8125rem] text-muted-foreground">
+						As compras já contam no gasto.
+					</p>
+					<DueList
+						items={cardBills.map((bill) => ({ ...bill, name: `Fatura ${bill.name}` }))}
+					/>
+				</section>
+			) : null}
+			{isLoading ? (
+				<div className="mt-3">
+					<ListSkeleton />
+				</div>
+			) : null}
+			{recurring.isError ? (
+				<SectionError
+					message="Não foi possível carregar as contas."
+					onRetry={recurring.onRetry}
+				/>
+			) : null}
+			{cards.isError ? (
+				<SectionError message="Não foi possível carregar as faturas." onRetry={cards.onRetry} />
+			) : null}
+			{isEmpty && !isLoading && !recurring.isError && !cards.isError ? (
+				<p className="mt-1.5 text-muted-foreground">
+					Nenhuma conta ou fatura pendente neste mês.
+				</p>
+			) : null}
 		</Panel>
 	);
 }
 
-function DueBillsList({
-	pending,
-	isPending,
-	isError,
-	onRetry,
-}: {
-	pending: RecurringOccurrence[];
-	isPending: boolean;
-	isError: boolean;
-	onRetry: () => void;
-}) {
+function DueList({ items }: { items: DueItem[] }) {
 	const today = getToday();
-
-	if (isError) {
-		return <SectionError message="Não foi possível carregar as contas." onRetry={onRetry} />;
-	}
-	if (isPending) return <div className="mt-3"><ListSkeleton /></div>;
-	if (pending.length === 0) {
-		return <p className="mt-1.5 text-muted-foreground">Nenhuma conta pendente neste mês.</p>;
-	}
 
 	return (
 		<ul className="mt-1 -mb-2 divide-y divide-border">
-			{pending.map((bill) => (
-				<li className="flex min-h-[58px] items-center gap-3 py-1.5" key={bill.id}>
-					<DateTile
-						day={getDayOf(bill.dueDate)}
-						month={formatShortMonthName(getMonthOf(bill.dueDate))}
-					/>
+			{items.map(({ id, name, amount, dueDate }) => (
+				<li className="flex min-h-[58px] items-center gap-3 py-1.5" key={id}>
+					{dueDate ? (
+						<DateTile
+							day={getDayOf(dueDate)}
+							month={formatShortMonthName(getMonthOf(dueDate))}
+						/>
+					) : (
+						<IconTile className="size-11 rounded-sm" icon={CreditCardIcon} />
+					)}
 					<RowText
-						detail={formatDueIn(bill.dueDate, today)}
-						detailClassName={bill.dueDate < today ? "text-destructive" : undefined}
-						title={bill.name}
+						detail={dueDate ? formatDueIn(dueDate, today) : "sem data de vencimento"}
+						detailClassName={dueDate && dueDate < today ? "text-destructive" : undefined}
+						title={name}
 					/>
-					<Money value={bill.amount} />
+					<Money value={amount} />
 				</li>
 			))}
 		</ul>

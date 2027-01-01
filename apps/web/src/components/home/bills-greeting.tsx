@@ -2,20 +2,24 @@ import { Mascot } from "@/components/brand/mascot";
 import { getMascotExpression } from "@/components/brand/mascot-expression";
 import { Money } from "@/components/shared/money";
 import { Strong } from "@/components/shared/panels";
-import type { BillsNotice } from "./bills-notice";
+import { type BillsNotice, getCardBillsText } from "./bills-notice";
 
 function NoticeText({ notice, hasTarget }: { notice: BillsNotice; hasTarget: boolean }) {
-	if (notice.kind === "paid") return "Contas do mês pagas. Nada a vencer.";
+	if (notice.kind === "paid") {
+		return notice.areCardsKnown
+			? "Contas do mês pagas. Nada a vencer."
+			: "Contas fixas pagas.";
+	}
+	if (notice.kind === "cards") {
+		return `${notice.hasPaid ? "Contas fixas pagas. " : ""}${getCardBillsText(notice.cards)}`;
+	}
 
-	const amount = (
-		<Strong>
-			<Money className="[&_span]:text-[1em]" value={notice.amount} />
-		</Strong>
-	);
-	if (notice.kind === "overdue") return <>{amount} em contas que já venceram.</>;
 	return (
 		<>
-			{amount} em contas até o dia {notice.lastDay}.
+			<Strong>
+				<Money className="[&_span]:text-[1em]" value={notice.amount} />
+			</Strong>{" "}
+			em contas fixas {notice.kind === "overdue" ? "já vencidas" : `até o dia ${notice.lastDay}`}.
 			{/* The amount below only counts what was already spent. */}
 			{hasTarget ? " Ainda não descontei." : null}
 		</>

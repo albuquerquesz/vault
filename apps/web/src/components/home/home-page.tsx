@@ -7,10 +7,14 @@ import { ErrorPanel } from "@/components/shared/empty-panel";
 import { getMonthOf, getToday } from "@/components/shared/finance-dates";
 import { CreateTransactionSheet } from "@/components/transactions-page/create-transaction-sheet";
 import { useRecurringMonth } from "@/features/finance/recurring-sdk";
-import { useFinanceTransactions, useMonthlySpendingGoal } from "@/features/finance/sdk";
+import {
+	useFinanceMonthlyBills,
+	useFinanceTransactions,
+	useMonthlySpendingGoal,
+} from "@/features/finance/sdk";
 import { formatApiError } from "@/utils/api";
 import { BillsGreeting } from "./bills-greeting";
-import { getBillsNotice } from "./bills-notice";
+import { getBillsNotice, getOpenCardBills } from "./bills-notice";
 import { CategoryPanel } from "./category-panel";
 import { DueBillsPanel, LatestTransactionsPanel, MonthMovementPanel } from "./month-panels";
 import { SpendingHero } from "./spending-hero";
@@ -22,9 +26,12 @@ export function HomePage() {
 	const transactions = useFinanceTransactions(month);
 	const goal = useMonthlySpendingGoal(month);
 	const recurring = useRecurringMonth(month);
+	const monthlyBills = useFinanceMonthlyBills(month);
+	const cardBills = monthlyBills.data ? getOpenCardBills(monthlyBills.data.items) : undefined;
+	// Waits for the card bills, so that it never says "all paid" and then takes it back.
 	const notice =
-		month === getMonthOf(today) && recurring.data
-			? getBillsNotice(recurring.data.items, today)
+		month === getMonthOf(today) && recurring.data && (cardBills || monthlyBills.isError)
+			? getBillsNotice(recurring.data.items, cardBills ?? null, today)
 			: null;
 	const isOffline = transactions.isError && goal.isError && recurring.isError;
 
@@ -47,6 +54,7 @@ export function HomePage() {
 							transactions.refetch();
 							goal.refetch();
 							recurring.refetch();
+							monthlyBills.refetch();
 						}}
 					>
 						Tentar de novo
@@ -76,9 +84,16 @@ export function HomePage() {
 						<div className="grid min-w-0 gap-3 lg:gap-4">
 							<div className="min-w-0 lg:order-2">
 								<DueBillsPanel
-									isError={recurring.isError}
-									items={recurring.data?.items}
-									onRetry={() => recurring.refetch()}
+									cards={{
+										items: cardBills,
+										isError: monthlyBills.isError,
+										onRetry: () => monthlyBills.refetch(),
+									}}
+									recurring={{
+										items: recurring.data?.items,
+										isError: recurring.isError,
+										onRetry: () => recurring.refetch(),
+									}}
 								/>
 							</div>
 							<MonthMovementPanel month={month} />
