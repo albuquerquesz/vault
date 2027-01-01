@@ -2,10 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { createWireLayout } from "./wire-layout";
 
 const PANELS = [
-	{ name: "1440x1000", width: 688, height: 968, compact: false },
-	{ name: "1024x768", width: 480, height: 736, compact: false },
-	{ name: "1366x650", width: 651, height: 618, compact: false },
-	{ name: "2560x1080", width: 1248, height: 1048, compact: false },
+	{ name: "1440x1000", width: 720, height: 1000, compact: false },
+	{ name: "1024x768", width: 512, height: 768, compact: false },
+	{ name: "1366x650", width: 683, height: 650, compact: false },
+	{ name: "1660x1060", width: 830, height: 1060, compact: false },
+	{ name: "1920x1080", width: 960, height: 1080, compact: false },
+	{ name: "2560x1080", width: 1280, height: 1080, compact: false },
 	{ name: "390x844", width: 390, height: 489, compact: true },
 	{ name: "375x667", width: 375, height: 375, compact: true },
 	{ name: "320x568", width: 320, height: 276, compact: true },
