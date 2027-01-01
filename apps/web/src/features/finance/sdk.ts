@@ -197,6 +197,9 @@ function invalidateFinanceMonthQueries(
 		client.invalidateQueries({ queryKey: ["overview", month, today] }),
 		client.invalidateQueries({ queryKey: ["spendingGoal", month, today] }),
 		client.invalidateQueries({ queryKey: ["partialResult"] }),
+		// A transaction can settle a recurring bill and changes the projected balance.
+		client.invalidateQueries({ queryKey: ["recurring"] }),
+		client.invalidateQueries({ queryKey: ["projection"] }),
 	]);
 }
 
