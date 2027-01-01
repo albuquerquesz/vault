@@ -21,6 +21,7 @@ import {
 	rebuildBankExpenses,
 	renameCategory,
 } from "../services/category-catalog.js";
+import { sumSpending } from "../services/category-spending.js";
 import {
 	firstMatchingRule,
 	normalizeLabel,
@@ -599,15 +600,12 @@ export function registerOrganizationRoutes(server: RouteRegistrar) {
 				const tagged = records.filter((record) =>
 					record.tags.some((t) => t.id === id),
 				);
-				// Same rule as the by-category chart: expenses only, refunds not netted.
-				const spent = tagged
-					.filter((record) => record.kind === "expense")
-					.reduce((sum, record) => sum + Math.abs(record.amount), 0);
 				return reply.send({
 					tag: { id: found.id, name: found.name },
 					from,
 					to,
-					spent: Math.round(spent * 100) / 100,
+					// Same rule as the by-category chart: net of the refunds that carry the tag.
+					spent: sumSpending(tagged),
 					transactions: tagged.length,
 				});
 			} catch (error) {
