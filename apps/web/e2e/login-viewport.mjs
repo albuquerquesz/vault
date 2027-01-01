@@ -136,6 +136,13 @@ async function runOnce(runLabel) {
 		`sideBySide=${sideBySide} leftFullH=${leftFullH} rightFullH=${rightFullH} leftHalf=${leftHalf} rightHalf=${rightHalf} noHScroll=${noHScroll}`,
 	);
 
+	const scene = await page.getByTestId("login-scene").boundingBox();
+	const sceneFillsColumn =
+		scene?.x === 0 &&
+		scene.y === 0 &&
+		scene.height === VIEWPORT.height &&
+		scene.width === left?.width;
+	if (!sceneFillsColumn) failures.push("scene does not fill its column");
 	if (!sideBySide) failures.push("columns not side-by-side");
 	if (!leftFullH) failures.push("left column height != viewport");
 	if (!rightFullH) failures.push("right column height != viewport");
@@ -170,9 +177,11 @@ const SCENARIOS = [
 	{ name: "trailing-slash", path: "/login/" },
 	{ name: "sideways-844", viewport: { width: 844, height: 390 } },
 	{ name: "sideways-667", viewport: { width: 667, height: 375 } },
+	{ name: "large-text-390", viewport: { width: 390, height: 844 }, largeText: true },
+	{ name: "large-text-320", viewport: { width: 320, height: 568 }, largeText: true },
 ];
 
-async function runScenario(browser, { name, init, sceneFails = false, path = "/login", viewport = VIEWPORT }) {
+async function runScenario(browser, { name, init, sceneFails = false, largeText = false, path = "/login", viewport = VIEWPORT }) {
 	const context = await browser.newContext({ viewport, serviceWorkers: "block" });
 	const page = await context.newPage();
 	await page.addInitScript(() => localStorage.setItem("vite-ui-theme", "light"));
@@ -186,7 +195,23 @@ async function runScenario(browser, { name, init, sceneFails = false, path = "/l
 	const button = page.getByRole("button", { name: "Continuar com o Google" });
 	await button.waitFor({ state: "visible" });
 	const failures = [];
-	if (!withinViewport(await button.boundingBox(), viewport).ok) {
+	if (largeText) {
+		await page.addStyleTag({ content: "html { font-size: 200% }" });
+		const labelFits = await button.evaluate((element) => {
+			const range = document.createRange();
+			range.selectNodeContents(element);
+			const label = range.getBoundingClientRect();
+			const box = element.getBoundingClientRect();
+			return (
+				label.left >= box.left &&
+				label.right <= box.right &&
+				label.top >= box.top &&
+				label.bottom <= box.bottom
+			);
+		});
+		if (!labelFits) failures.push("label leaves the button");
+	}
+	if (!largeText && !withinViewport(await button.boundingBox(), viewport).ok) {
 		failures.push("button needs scrolling");
 	}
 	if (sceneFails && (await page.getByTestId("login-scene").count())) {

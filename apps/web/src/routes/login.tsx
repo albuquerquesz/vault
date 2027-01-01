@@ -73,9 +73,9 @@ function RouteComponent() {
 		>
 			<section
 				data-testid="login-promo-column"
-				className="h-[clamp(210px,min(58svh,100svh-292px),520px)] w-full shrink-0 sideways:hidden lg:h-auto lg:min-h-full lg:w-1/2 lg:p-4"
+				className="h-[clamp(210px,min(58svh,100svh-292px),520px)] w-full shrink-0 sideways:hidden lg:h-auto lg:min-h-full lg:w-1/2"
 			>
-				<div className="relative isolate size-full overflow-hidden lg:rounded-3xl lg:bg-card">
+				<div className="relative isolate size-full overflow-hidden lg:bg-card">
 					<CatchBoundary
 						errorComponent={() => null}
 						getResetKey={() => "scene"}
@@ -84,11 +84,10 @@ function RouteComponent() {
 							<WireScene owlMood={isButtonActive ? "attentive" : "idle"} />
 						</Suspense>
 					</CatchBoundary>
-					<p className="pointer-events-none absolute top-[max(44px,env(safe-area-inset-top))] left-6 max-w-[13ch] text-3xl leading-[1.05] font-[750] tracking-[-0.035em] text-balance text-white shorter:top-[max(22px,env(safe-area-inset-top))] shorter:text-2xl lg:top-12 lg:left-12 lg:text-[clamp(2.5rem,3.6vw,3.25rem)]">
+					<p className="pointer-events-none absolute top-[max(44px,env(safe-area-inset-top))] left-6 max-w-[13ch] text-3xl leading-[1.05] font-[750] tracking-[-0.035em] text-balance text-white shorter:top-[max(22px,env(safe-area-inset-top))] shorter:text-2xl lg:top-16 lg:left-16 lg:text-[clamp(2.5rem,3.6vw,3.25rem)]">
 						Seu dinheiro, sem barulho.
 					</p>
 					<div className="pointer-events-none absolute inset-x-0 -bottom-px h-21 bg-linear-to-b from-transparent via-background/62 via-55% to-background lg:hidden" />
-					<div className="pointer-events-none absolute inset-0 hidden rounded-[inherit] border border-white/8 lg:block" />
 				</div>
 			</section>
 
@@ -98,16 +97,17 @@ function RouteComponent() {
 			>
 				<div className="flex w-full max-w-86 flex-col items-center text-center">
 					{/* The symbol artboard has empty space above and below the face. */}
-					<AppSymbol className="-mt-4 -mb-1.5 size-22 [--symbol-eyelid:var(--mascot-eyelid)] short:-mt-3.5 short:size-19 lg:-mt-5 lg:-mb-2 lg:size-28" />
-					<AppWordmark className="mt-3 h-auto w-18.5 overflow-visible short:mt-2.5 short:w-16 lg:mt-4 lg:w-23.5" />
-					<h1 className="mt-6 text-3xl leading-[1.1] font-[750] tracking-[-0.03em] short:mt-4 lg:mt-9.5 lg:text-[2rem]">
+					<AppSymbol className="-mt-2.5 -mb-1 size-15 [--symbol-eyelid:var(--mascot-eyelid)] short:-mt-2 short:size-13 lg:-mt-3 lg:-mb-1.5 lg:size-18" />
+					<AppWordmark className="mt-2 h-auto w-12.5 overflow-visible short:mt-1.5 short:w-11 lg:mt-2.5 lg:w-15" />
+					<h1 className="mt-6 text-3xl leading-[1.1] font-[750] tracking-[-0.03em] short:mt-4 lg:mt-8 lg:text-[2rem]">
 						Bem-vindo de volta
 					</h1>
 					<p className="mt-2 text-base leading-snug text-balance text-muted-foreground lg:mt-2.5 lg:text-[1.0625rem]">
 						Entre para continuar de onde parou ou crie sua conta agora.
 					</p>
+					{/* Pixels around the label leave room for it to wrap with enlarged text. */}
 					<Button
-						className="mt-5.5 h-13 w-full gap-3 border-0 text-base short:mt-4.5 lg:mt-7.5"
+						className="mt-5.5 h-auto min-h-13 w-full gap-[12px] border-0 px-[16px] py-1.5 text-base whitespace-normal short:mt-4.5 lg:mt-7.5"
 						onBlur={() => setIsButtonActive(false)}
 						onClick={handleGoogleSignIn}
 						onFocus={() => setIsButtonActive(true)}
@@ -115,8 +115,8 @@ function RouteComponent() {
 						onPointerLeave={() => setIsButtonActive(false)}
 						type="button"
 					>
-						<span className="grid size-7 place-items-center rounded-full bg-white">
-							<GoogleIcon className="size-4.5" />
+						<span className="grid size-[28px] shrink-0 place-items-center rounded-full bg-white">
+							<GoogleIcon className="size-[18px]" />
 						</span>
 						Continuar com o Google
 					</Button>
