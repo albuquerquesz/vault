@@ -114,7 +114,8 @@ export default defineConfig({
 			registerType: "prompt",
 			injectManifest: {
 				globPatterns: ["**/*.{js,css,svg,png,ico,woff2,html}"],
-				globIgnores: ["index.html"],
+				// The vault icon only serves workers installed before the rename.
+				globIgnores: ["index.html", "icons/vault-*"],
 			},
 		}),
 		tailwindcss(),
