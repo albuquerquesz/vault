@@ -9,14 +9,13 @@ import { Money } from "@/components/shared/money";
 import { MonthStepper } from "@/components/shared/month-stepper";
 import { HeroCard, Panel, Strong } from "@/components/shared/panels";
 import { SectionError } from "@/components/shared/page-state";
-import { getDailyExpenses } from "@/components/transactions-page/utils";
 import {
-	type FinanceTransaction,
 	type MonthlySpendingGoal,
+	useFinanceExpenses,
 	useMonthlySpendingGoal,
 } from "@/features/finance/sdk";
 import { SpendingChart } from "./spending-chart";
-import { getRunningTotals } from "./spending-pace";
+import { getSpentByDay } from "./spending-pace";
 
 type HeroText = {
 	label: string;
@@ -84,14 +83,13 @@ function getHeroText(goal: MonthlySpendingGoal): HeroText {
 export function SpendingHero({
 	month,
 	onMonthChange,
-	transactions,
 }: {
 	month: string;
 	onMonthChange: (month: string) => void;
-	/** Missing while loading or when the list failed: the chart waits for it. */
-	transactions: FinanceTransaction[] | undefined;
 }) {
 	const query = useMonthlySpendingGoal(month);
+	// Unlike the transactions, these tell a refund from an income. The chart waits for them.
+	const expenses = useFinanceExpenses(month);
 	const stepper = (
 		<MonthStepper
 			className="absolute top-2.5 right-3 max-lg:hidden"
@@ -141,12 +139,17 @@ export function SpendingHero({
 					Definir teto do mês
 				</Button>
 			) : null}
-			{transactions && elapsedDays > 0 ? (
+			{expenses.data && elapsedDays > 0 ? (
 				<SpendingChart
 					key={month}
 					month={month}
 					target={goal.targetAmount}
-					totals={getRunningTotals(getDailyExpenses(transactions, month, elapsedDays))}
+					totals={getSpentByDay({
+						expenses: expenses.data,
+						month,
+						dayCount: elapsedDays,
+						spent: goal.spent,
+					})}
 				/>
 			) : null}
 		</HeroCard>

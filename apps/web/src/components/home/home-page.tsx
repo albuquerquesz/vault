@@ -66,11 +66,7 @@ export function HomePage() {
 						{notice ? (
 							<BillsGreeting hasTarget={goal.data?.targetAmount != null} notice={notice} />
 						) : null}
-						<SpendingHero
-							month={month}
-							onMonthChange={setMonth}
-							transactions={transactions.data}
-						/>
+						<SpendingHero month={month} onMonthChange={setMonth} />
 					</div>
 					<div className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
 						<CategoryPanel

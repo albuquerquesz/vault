@@ -7,7 +7,7 @@ import {
 	getPendingBills,
 } from "./bills-notice";
 import { getCategorySpending, groupSmallCategories } from "./category-spending";
-import { getPaceGap, getRunningTotals } from "./spending-pace";
+import { getPaceGap, getSpentByDay } from "./spending-pace";
 
 const today = "2026-12-18";
 
@@ -150,8 +150,27 @@ test("formatDueIn", () => {
 });
 
 describe("spending pace", () => {
-	test("getRunningTotals starts from zero", () => {
-		expect(getRunningTotals([10, 0, 5])).toEqual([0, 10, 10, 15]);
+	const month = "2026-12";
+	const spend = (day: string, amount: number) => ({ expenseDate: `${month}-${day}`, amount });
+
+	test("getSpentByDay starts from zero and adds up day by day", () => {
+		const expenses = [spend("03", 5), spend("01", 10), { expenseDate: "2026-11-02", amount: 99 }];
+		expect(getSpentByDay({ expenses, month, dayCount: 3, spent: 15 })).toEqual([0, 10, 10, 15]);
+	});
+
+	test("getSpentByDay takes refunds out, without going below zero", () => {
+		const expenses = [spend("01", -20), spend("02", 100), spend("03", -30)];
+		expect(getSpentByDay({ expenses, month, dayCount: 4, spent: 50 })).toEqual([0, 0, 80, 50, 50]);
+	});
+
+	test("a refund of R$ 500 leaves the pace R$ 592.89 below, not R$ 92.89", () => {
+		const getGapToday = (expenses: ReturnType<typeof spend>[], spent: number) => {
+			const totals = getSpentByDay({ expenses, month, dayCount: 18, spent });
+			return getPaceGap({ target: 9200, month, day: 18, spent: totals[18] });
+		};
+		const purchases = [spend("05", 2300), spend("12", 2949.05)];
+		expect(getGapToday(purchases, 5249.05)).toBe(92.89);
+		expect(getGapToday([...purchases, spend("15", -500)], 4749.05)).toBe(592.89);
 	});
 
 	test("getPaceGap is positive below the even pace", () => {
