@@ -7,6 +7,7 @@ on:
       - main
     paths:
       - "apps/api/**"
+      - "packages/config/**"
       - ".github/workflows/deploy-api.yml"
       - "package.json"
       - "bun.lock"

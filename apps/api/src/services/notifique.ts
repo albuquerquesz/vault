@@ -1,3 +1,4 @@
+import { APP_NAME } from "@vault/config/brand.js";
 import {
 	type EmailSendResponse,
 	Notifique,
@@ -57,9 +58,9 @@ export async function sendPasswordResetEmail(input: {
 			{
 				from,
 				to: [input.to],
-				subject: "Reset your Vault password",
-				text: `Reset your password using this link: ${input.url}`,
-				html: `<p>Reset your password using this link:</p><p><a href="${input.url}">Reset password</a></p>`,
+				subject: `Redefina sua senha do ${APP_NAME}`,
+				text: `Redefina sua senha por este link: ${input.url}`,
+				html: `<p>Redefina sua senha por este link:</p><p><a href="${input.url}">Redefinir senha</a></p>`,
 			},
 			{ idempotencyKey: `vault:password-reset:${input.to}:${input.url}` },
 		);
