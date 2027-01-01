@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { getCategorySpending } from "@/components/home/category-spending";
 import type { FinanceTransaction } from "@/features/finance/sdk";
 import {
 	collectFilterOptions,
@@ -8,6 +9,7 @@ import {
 	getDailyExpenses,
 	getTotals,
 	groupByDay,
+	type TransactionsFilters,
 	toggleFilter,
 } from "./utils";
 
@@ -49,7 +51,71 @@ const salary = transaction({
 const all = [salary, coffee, bread];
 
 test("getTotals keeps money in and out apart", () => {
-	expect(getTotals(all)).toEqual({ spent: 10.2, received: 9000 });
+	expect(getTotals(all, false)).toEqual({ spent: 10.2, refunded: 0, received: 9000 });
+});
+
+describe("refunds", () => {
+	const purchase = transaction({ id: "p", date: "2026-12-08", amount: -604.4, category: "Compras" });
+	const market = transaction({ id: "m", date: "2026-12-15", amount: -100, category: "Mercado" });
+	const refund = transaction({
+		id: "r",
+		date: "2026-12-15",
+		amount: 500,
+		kind: "income",
+		category: "COMPRAS",
+		description: "Loja",
+		isRefund: true,
+	});
+	const month = [salary, purchase, market, refund];
+	const getFiltered = (filters: TransactionsFilters, search = "") =>
+		getTotals(filterTransactions(month, filters, search), true);
+
+	test("come out of the spending and are not money received", () => {
+		expect(getTotals(month, false)).toEqual({ spent: 204.4, refunded: 0, received: 9000 });
+	});
+
+	test("a category filter shows the amount of that category in the Início", () => {
+		const filters = toggleFilter(EMPTY_TRANSACTIONS_FILTERS, "categories", "Compras");
+		const compras = getCategorySpending(month, []).find(
+			({ category }) => category === "Compras",
+		);
+		expect(compras?.amount).toBe(104.4);
+		expect(getFiltered(filters)).toEqual({ spent: 104.4, refunded: 0, received: 0 });
+	});
+
+	test("a list with more refunds than expenses has a credit, never negative spending", () => {
+		expect(getFiltered(EMPTY_TRANSACTIONS_FILTERS, "loja")).toEqual({
+			spent: 0,
+			refunded: 500,
+			received: 0,
+		});
+		// A manual expense in the same category is part of the net, as in the Início.
+		const manual = transaction({ amount: -50, category: "Compras", source: "cash" });
+		expect(getTotals([refund, manual], true)).toMatchObject({ spent: 0, refunded: 450 });
+	});
+
+	test("a list with only income has no spending", () => {
+		expect(getFiltered(EMPTY_TRANSACTIONS_FILTERS, "salário")).toEqual({
+			spent: 0,
+			refunded: 0,
+			received: 9000,
+		});
+	});
+
+	test("the whole month stops at zero, as the target does", () => {
+		expect(getTotals([refund], false)).toEqual({ spent: 0, refunded: 0, received: 0 });
+	});
+
+	test("come out of their own day, which stops at zero", () => {
+		const days = getDailyExpenses(month, "2026-12", 18);
+		expect(days[7]).toBe(604.4);
+		expect(days[14]).toBe(0);
+		expect(getDailyExpenses([{ ...refund, amount: 30 }, market], "2026-12", 18)[14]).toBe(70);
+	});
+
+	test("categories that only differ by case are one option", () => {
+		expect(collectFilterOptions(month).categories).toEqual(["Compras", "Mercado", "Salário"]);
+	});
 });
 
 test("getDailyExpenses fills quiet days and skips other months", () => {

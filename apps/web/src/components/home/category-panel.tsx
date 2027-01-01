@@ -15,11 +15,11 @@ import {
 } from "@/components/shared/panels";
 import { useCategoryLimits } from "@/features/finance/categories-sdk";
 import type { FinanceTransaction } from "@/features/finance/sdk";
+import { getTotalSpending } from "@/features/finance/spending";
 import {
 	type CategorySpending,
 	getCategorySpending,
 	getLimitLeft,
-	getTotalSpending,
 	groupSmallCategories,
 } from "./category-spending";
 
@@ -40,9 +40,9 @@ function LimitText({ amount, limit, status }: CategorySpending) {
 	);
 }
 
-/** A share of the total makes no sense for a category that gave money back. */
 function getShareText({ amount, percent }: Pick<CategorySpending, "amount" | "percent">) {
-	return amount < 0 ? "Mais estornos que gastos" : `${Math.round(percent)}% do total`;
+	if (amount < 0) return "Mais estornos que gastos";
+	return percent === null ? null : `${Math.round(percent)}% do total`;
 }
 
 function CategoryRow({ item }: { item: CategorySpending }) {
@@ -153,14 +153,14 @@ function CategoryList({
 	}
 
 	const { main, rest } = groupSmallCategories(categories);
-	// By share, which is never negative: a category with a credit has no segment.
+	// A category with a credit has no segment.
 	const segments = [
 		...main.map((item) => ({
 			label: item.category,
-			value: item.percent,
+			value: item.amount,
 			color: getToneColor(getCategoryStyle(item.category).tone),
 		})),
-		{ label: "Outras", value: rest?.percent ?? 0, color: "var(--tick)" },
+		{ label: "Outras", value: rest?.positiveAmount ?? 0, color: "var(--tick)" },
 	].filter(({ value }) => value > 0);
 
 	return (
@@ -168,7 +168,11 @@ function CategoryList({
 			<p className="text-[1.5625rem] leading-tight tracking-[-0.02em]">
 				<Money value={total} />
 			</p>
-			<SegmentedBar className="mt-3 mb-1.5" segments={segments} />
+			<SegmentedBar
+				className="mt-3 mb-1.5"
+				hasPercent={categories.every(({ percent }) => percent !== null)}
+				segments={segments}
+			/>
 			<ul className="-mb-2 divide-y divide-border">
 				{main.map((item) => (
 					<CategoryRow item={item} key={item.category} />

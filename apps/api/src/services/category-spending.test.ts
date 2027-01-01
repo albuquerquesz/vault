@@ -1,4 +1,6 @@
 import { describe, expect, test } from "bun:test";
+import { calculateCategoryLimits } from "./category-limits.js";
+import { SPENDING_CASES } from "./category-spending.cases.js";
 import {
 	type SpendingTransaction,
 	sumNetSpending,
@@ -81,4 +83,20 @@ describe("sumSpending", () => {
 		expect(sumSpending([])).toBe(0);
 		expect(sumSpending([income(10, "Salário")])).toBe(0);
 	});
+});
+
+describe("cases shared with the web", () => {
+	for (const { name, transactions, limits, total, categories, limitResults } of SPENDING_CASES) {
+		test(name, () => {
+			expect(sumSpending(transactions)).toBe(total);
+			expect(
+				sumSpendingByCategory(transactions).sort((left, right) => right.amount - left.amount),
+			).toEqual(categories);
+			expect(
+				calculateCategoryLimits({ limits, transactions }).map(
+					({ category, remaining, isOver }) => ({ category, remaining, isOver }),
+				),
+			).toEqual(limitResults);
+		});
+	}
 });

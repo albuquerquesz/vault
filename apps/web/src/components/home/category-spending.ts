@@ -1,22 +1,25 @@
 import type { CategoryLimitStatus } from "@/features/finance/categories-sdk";
-import type { FinanceTransaction } from "@/features/finance/sdk";
-import { isExpenseTransaction } from "@/components/transactions-page/utils";
+import {
+	getSpendingCents,
+	getTotalSpending,
+	isExpenseTransaction,
+	normalizeCategory,
+	type SpendingTransaction,
+} from "@/features/finance/spending";
 
 /** From here on the smaller categories share one line. */
 const MAX_CATEGORIES = 8;
 const ALMOST_OVER = 0.9;
 
-type SpendingTransaction = Pick<
-	FinanceTransaction,
-	"amount" | "kind" | "category" | "isRefund" | "source"
->;
-
 export type CategorySpending = {
 	category: string;
 	/** Net of refunds: below zero when they exceed the purchases of the month. */
 	amount: number;
-	/** Share of what was spent, 0 for a category with a credit. */
-	percent: number;
+	/**
+	 * Part of the total of the month. Null when refunds keep the categories from adding up
+	 * to it: a part of one amount next to another would mislead.
+	 */
+	percent: number | null;
 	limit: number | null;
 	status: "none" | "ok" | "close" | "over";
 };
@@ -25,36 +28,6 @@ function getStatus(amount: number, limit: number | null): CategorySpending["stat
 	if (limit === null) return "none";
 	if (amount > limit) return "over";
 	return amount / limit >= ALMOST_OVER ? "close" : "ok";
-}
-
-/** Same comparison as the API: without case or accents. */
-function normalize(category: string) {
-	return category
-		.normalize("NFD")
-		.replace(/\p{Diacritic}/gu, "")
-		.toLowerCase()
-		.trim();
-}
-
-/** What a transaction adds to spending: refunds take out, income adds nothing. */
-function getSpendingCents(transaction: SpendingTransaction) {
-	const cents = Math.round(Math.abs(transaction.amount) * 100);
-	if (transaction.isRefund) return -cents;
-	return isExpenseTransaction(transaction) ? cents : 0;
-}
-
-function sumCents(transactions: SpendingTransaction[]) {
-	return transactions.reduce((sum, transaction) => sum + getSpendingCents(transaction), 0);
-}
-
-/**
- * Spending of the month, the same amount as in the monthly target: refunds never take
- * the bank part below zero and manual expenses are added on top.
- */
-export function getTotalSpending(transactions: SpendingTransaction[]) {
-	const bank = sumCents(transactions.filter(({ source }) => source === "pluggy"));
-	const manual = sumCents(transactions.filter(({ source }) => source !== "pluggy"));
-	return (Math.max(bank, 0) + manual) / 100;
 }
 
 /** What is left of the limit. As in the monthly target, a credit does not raise it. */
@@ -71,7 +44,7 @@ export function getCategorySpending(
 	limits: Pick<CategoryLimitStatus, "category" | "targetAmount">[],
 ): CategorySpending[] {
 	const limitByCategory = new Map(
-		limits.map((limit) => [normalize(limit.category), limit.targetAmount]),
+		limits.map((limit) => [normalizeCategory(limit.category), limit.targetAmount]),
 	);
 	const spendingByKey = new Map<string, { category: string; cents: number }>();
 	const spending = transactions.filter(
@@ -79,7 +52,7 @@ export function getCategorySpending(
 	);
 	for (const transaction of spending) {
 		const category = transaction.category.trim() || "Sem categoria";
-		const key = normalize(category);
+		const key = normalizeCategory(category);
 		const current = spendingByKey.get(key) ?? { category, cents: 0 };
 		spendingByKey.set(key, {
 			...current,
@@ -91,6 +64,7 @@ export function getCategorySpending(
 		(sum, { cents }) => sum + Math.max(cents, 0),
 		0,
 	);
+	const isWhole = spentCents === Math.round(getTotalSpending(transactions) * 100);
 	return [...spendingByKey]
 		.map(([key, { category, cents }]) => {
 			const amount = cents / 100;
@@ -98,7 +72,7 @@ export function getCategorySpending(
 			return {
 				category,
 				amount,
-				percent: cents > 0 ? (cents / spentCents) * 100 : 0,
+				percent: isWhole ? (Math.max(cents, 0) / Math.max(spentCents, 1)) * 100 : null,
 				limit,
 				status: getStatus(amount, limit),
 			};
@@ -116,7 +90,12 @@ export function groupSmallCategories(categories: CategorySpending[]) {
 		rest: {
 			count: small.length,
 			amount: small.reduce((sum, item) => sum + Math.round(item.amount * 100), 0) / 100,
-			percent: small.reduce((sum, item) => sum + item.percent, 0),
+			/** Size in the bar: a category with a credit takes no room. */
+			positiveAmount: small.reduce((sum, item) => sum + Math.max(item.amount, 0), 0),
+			percent: small.reduce<number | null>(
+				(sum, { percent }) => (sum === null || percent === null ? null : sum + percent),
+				0,
+			),
 		},
 	};
 }

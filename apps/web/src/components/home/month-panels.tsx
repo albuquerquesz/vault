@@ -24,7 +24,6 @@ import {
 	PanelLink,
 	RowText,
 } from "@/components/shared/panels";
-import { isExpenseTransaction } from "@/components/transactions-page/utils";
 import type { RecurringOccurrence } from "@/features/finance/recurring-sdk";
 import {
 	financeSdk,
@@ -32,6 +31,7 @@ import {
 	getYearMonths,
 	useFinancePartialResult,
 } from "@/features/finance/sdk";
+import { isExpenseTransaction } from "@/features/finance/spending";
 import { formatDueIn, getPendingBills, type OpenCardBill, sumAmounts } from "./bills-notice";
 
 type DueItem = { id: string; name: string; amount: number; dueDate: string | null };

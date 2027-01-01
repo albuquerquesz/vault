@@ -110,7 +110,12 @@ function TransactionsContent({
 	return (
 		<div className={GRID_CLASS}>
 			<div className="grid min-w-0 gap-3 lg:gap-4">
-				<TransactionsHero month={month} onMonthChange={onMonthChange} transactions={shown} />
+				<TransactionsHero
+					isFiltering={isFiltering}
+					month={month}
+					onMonthChange={onMonthChange}
+					transactions={shown}
+				/>
 				<QuickFilters filters={filters} onChange={onFiltersChange} options={options} />
 			</div>
 			<Panel>

@@ -101,12 +101,15 @@ export function TransactionsHero({
 	month,
 	onMonthChange,
 	transactions,
+	isFiltering,
 }: {
 	month: string;
 	onMonthChange: (month: string) => void;
 	transactions: FinanceTransaction[];
+	isFiltering: boolean;
 }) {
-	const { spent, received } = getTotals(transactions);
+	const { spent, refunded, received } = getTotals(transactions, isFiltering);
+	const hasCredit = refunded > 0;
 	const elapsedDays = getElapsedDays(month, getToday());
 
 	return (
@@ -121,14 +124,14 @@ export function TransactionsHero({
 			}
 			description={
 				<>
-					e recebeu{" "}
+					{hasCredit ? "Mais estornos que gastos. Recebeu" : "e recebeu"}{" "}
 					<Strong>
 						<Money value={received} />
 					</Strong>
 				</>
 			}
-			label={`Você gastou em ${formatMonthName(month)}`}
-			value={spent}
+			label={hasCredit ? "Saldo de estornos" : `Você gastou em ${formatMonthName(month)}`}
+			value={hasCredit ? refunded : spent}
 		>
 			{elapsedDays > 0 ? (
 				<DailyExpensesChart

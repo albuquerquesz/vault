@@ -228,9 +228,12 @@ export type BarSegment = { label: string; value: number; color: string };
 /** One bar split by share. The list next to it carries the same numbers. */
 export function SegmentedBar({
 	segments,
+	hasPercent = true,
 	className,
 }: {
 	segments: BarSegment[];
+	/** False when the parts do not add up to the total shown next to the bar. */
+	hasPercent?: boolean;
 	className?: string;
 }) {
 	const total = segments.reduce((sum, segment) => sum + segment.value, 0);
@@ -239,9 +242,8 @@ export function SegmentedBar({
 	return (
 		<div
 			aria-label={segments
-				.map(
-					(segment) =>
-						`${segment.label} ${Math.round((segment.value / total) * 100)}%`,
+				.map(({ label, value }) =>
+					hasPercent ? `${label} ${Math.round((value / total) * 100)}%` : label,
 				)
 				.join(", ")}
 			className={cn("flex h-3.5 gap-[3px]", className)}

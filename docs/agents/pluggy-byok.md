@@ -96,7 +96,7 @@ Fonte única: `apps/api/src/services/pluggy-classification.ts` (função pura, c
 - **PJ do usuário** (nome completo do perfil + CNPJ na descrição): entrada PJ → PF é **receita**; devolução do mesmo valor à PJ em até 2 dias anula uma entrada; envio sem par à PJ é ignorado. Nome completo sem CNPJ (contas próprias em bancos não conectados) é ignorado.
 - **Gasto:** demais saídas BANK (inclui PIX/QR Pix a terceiros) e compras no cartão.
 - **Estorno:** crédito no cartão ou entrada com "estorno/reembolso/devolução"; reduz o gasto e vira linha negativa em `expense` na mesma categoria. Na lista de transações aparece como entrada com `isRefund: true`.
-- **Gasto por categoria:** sempre líquido de estornos, pela regra de `apps/api/src/services/category-spending.ts` (limites, alertas, gráficos e total de tag no MCP). A Início segue a mesma regra em `apps/web/src/components/home/category-spending.ts`; mude as duas juntas. O estorno conta na própria categoria e na própria data; a categoria pode ficar negativa, e a soma é o gasto do teto.
+- **Gasto por categoria:** sempre líquido de estornos, pela regra de `apps/api/src/services/category-spending.ts` (limites, alertas, gráficos e total de tag no MCP). A web (Início e Transações) segue a mesma regra em `apps/web/src/features/finance/spending.ts`; mude as duas juntas, com os casos de `apps/api/src/services/category-spending.cases.ts`, que os testes dos dois lados usam. O estorno conta na própria categoria e na própria data; a categoria pode ficar negativa, e a soma é o gasto do teto.
 - **Receita:** demais entradas BANK.
 - `rebuildExpensesFromStoredTransactions` recalcula **todos** os itens do usuário (pares de transferência cruzam itens).
 

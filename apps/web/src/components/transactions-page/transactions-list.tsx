@@ -7,8 +7,9 @@ import { CategoryTile } from "@/components/shared/category-visual";
 import { formatDayHeading } from "@/components/shared/finance-dates";
 import { Money } from "@/components/shared/money";
 import type { FinanceTransaction } from "@/features/finance/sdk";
+import { isExpenseTransaction } from "@/features/finance/spending";
 import { useIsDesktop } from "@/hooks/use-media-query";
-import { getTransactionAccountKey, groupByDay, isExpenseTransaction } from "./utils";
+import { getTransactionAccountKey, groupByDay } from "./utils";
 
 const BATCH_SIZE = 10;
 
