@@ -67,7 +67,7 @@ export function DueBillsPanel({
 						{cardBills.length > 1 ? <Money value={sumAmounts(cardBills)} /> : null}
 					</div>
 					<p className="mt-0.5 text-[0.8125rem] text-muted-foreground">
-						As compras já contam no gasto.
+						As compras contam no mês em que foram feitas.
 					</p>
 					<DueList
 						items={cardBills.map((bill) => ({ ...bill, name: `Fatura ${bill.name}` }))}
@@ -97,7 +97,7 @@ export function DueBillsPanel({
 			) : null}
 			{isEmpty && !isLoading && !recurring.isError && !cards.isError ? (
 				<p className="mt-1.5 text-muted-foreground">
-					Nenhuma conta ou fatura pendente neste mês.
+					Nenhuma conta fixa pendente nem fatura fechada em aberto neste mês.
 				</p>
 			) : null}
 		</Panel>

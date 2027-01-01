@@ -1,4 +1,3 @@
-import type { MascotMoment } from "@/components/brand/mascot-expression";
 import { getDayOf, getDaysBetween } from "@/components/shared/finance-dates";
 import type { RecurringOccurrence } from "@/features/finance/recurring-sdk";
 import type { FinanceMonthlyBillItem } from "@/features/finance/sdk";
@@ -26,14 +25,16 @@ export type CardBillsNotice = {
 	lastDay: number | null;
 };
 
-export type BillsNotice = { moment: MascotMoment } & (
+export type BillsNotice =
 	| { kind: "pending"; amount: number; lastDay: number }
 	| { kind: "overdue"; amount: number }
 	/** No registered bill left; `hasPaid` tells whether there was any. */
 	| { kind: "cards"; hasPaid: boolean; cards: CardBillsNotice }
-	/** Everything known is paid. Without the card bills, nothing is said about them. */
-	| { kind: "paid"; areCardsKnown: boolean }
-);
+	/**
+	 * Registered bills paid and no closed card bill open. The bank does not inform the
+	 * bill still being built, so this never means that nothing is left to pay.
+	 */
+	| { kind: "paid"; areCardsKnown: boolean };
 
 function isPending(bill: Bill) {
 	return bill.kind === "bill" && bill.status === "expected";
@@ -91,23 +92,20 @@ export function getBillsNotice(
 	const last = pending.at(-1);
 	if (last) {
 		const amount = sumAmounts(pending);
-		if (last.dueDate < today) return { kind: "overdue", moment: "daily", amount };
-		return { kind: "pending", moment: "daily", amount, lastDay: getDayOf(last.dueDate) };
+		if (last.dueDate < today) return { kind: "overdue", amount };
+		return { kind: "pending", amount, lastDay: getDayOf(last.dueDate) };
 	}
 
 	const hasPaid = items.some((item) => item.kind === "bill");
 	if (cardBills && cardBills.length > 0) {
 		return {
 			kind: "cards",
-			moment: "daily",
 			hasPaid,
 			cards: summarizeCardBills(cardBills, today),
 		};
 	}
 	if (!hasPaid) return null;
-	return cardBills
-		? { kind: "paid", moment: "all-clear", areCardsKnown: true }
-		: { kind: "paid", moment: "daily", areCardsKnown: false };
+	return { kind: "paid", areCardsKnown: cardBills !== null };
 }
 
 /** "Falta a fatura do dia 28.", "Faltam 2 faturas até o dia 28." */

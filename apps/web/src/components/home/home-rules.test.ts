@@ -38,7 +38,6 @@ describe("getBillsNotice", () => {
 		];
 		expect(getBillsNotice(items, [], today)).toEqual({
 			kind: "pending",
-			moment: "daily",
 			amount: 318.8,
 			lastDay: 27,
 		});
@@ -55,10 +54,9 @@ describe("getBillsNotice", () => {
 		});
 	});
 
-	test("celebrates when every bill is paid", () => {
+	test("stays calm when every known bill is paid: the card bill being built is unknown", () => {
 		expect(getBillsNotice([bill("2026-12-10", 50, "realized")], [], today)).toEqual({
 			kind: "paid",
-			moment: "all-clear",
 			areCardsKnown: true,
 		});
 	});
@@ -68,7 +66,6 @@ describe("getBillsNotice", () => {
 	test("does not say that nothing is due while a card bill is open", () => {
 		expect(getBillsNotice(paid, [cardBill("2026-12-28")], today)).toEqual({
 			kind: "cards",
-			moment: "daily",
 			hasPaid: true,
 			cards: { count: 1, overdueCount: 0, lastDay: 28 },
 		});
@@ -88,7 +85,6 @@ describe("getBillsNotice", () => {
 	test("does not promise anything about card bills that failed to load", () => {
 		expect(getBillsNotice(paid, null, today)).toEqual({
 			kind: "paid",
-			moment: "daily",
 			areCardsKnown: false,
 		});
 	});

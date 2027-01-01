@@ -120,7 +120,7 @@ The mascot is an owl. Use `Mascot` from `apps/web/src/components/brand/mascot.ts
 
 - **Tranquilo** (`calm`): beside the bills sentence on Início, and on login.
 - **Atento** (`alert`): errors and warnings that take the whole screen or its main data.
-- **Satisfeito** (`satisfied`): completed goals and good news, such as no pending bill or installment.
+- **Satisfeito** (`satisfied`): completed goals and good news, such as no installment left.
 
 The owl is decorative (`aria-hidden`), still, and never covers a number. Neutral empty states, such as "no goal yet", have no owl. Small sizes use `AppSymbol` (eyes and beak); next to the name, `AppLogo`, which pairs it with `AppWordmark`, the drawn "raul" whose "a" repeats the eye. Never typeset the name beside the symbol.
 

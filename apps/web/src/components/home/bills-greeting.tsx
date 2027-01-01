@@ -7,7 +7,7 @@ import { type BillsNotice, getCardBillsText } from "./bills-notice";
 function NoticeText({ notice, hasTarget }: { notice: BillsNotice; hasTarget: boolean }) {
 	if (notice.kind === "paid") {
 		return notice.areCardsKnown
-			? "Contas do mês pagas. Nada a vencer."
+			? "Contas fixas pagas. Nenhuma fatura fechada em aberto."
 			: "Contas fixas pagas.";
 	}
 	if (notice.kind === "cards") {
@@ -42,7 +42,7 @@ export function BillsGreeting({
 			<Mascot
 				className="size-[104px] self-end min-[380px]:size-28"
 				crop="perched"
-				expression={getMascotExpression(notice.moment)}
+				expression={getMascotExpression("daily")}
 			/>
 		</div>
 	);
