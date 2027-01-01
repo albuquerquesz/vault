@@ -9,6 +9,7 @@ import {
 	getDailyExpenses,
 	getTotals,
 	groupByDay,
+	isFilterSelected,
 	type TransactionsFilters,
 	toggleFilter,
 } from "./utils";
@@ -139,6 +140,33 @@ describe("filters", () => {
 		const selected = toggleFilter(EMPTY_TRANSACTIONS_FILTERS, "categories", "Salário");
 		expect(countFilters(selected)).toBe(1);
 		expect(countFilters(toggleFilter(selected, "categories", "Salário"))).toBe(0);
+	});
+
+	test("a category stays selected, and one click clears it, under another spelling", () => {
+		const selected = toggleFilter(EMPTY_TRANSACTIONS_FILTERS, "categories", "Alimentação");
+		const november = transaction({ category: "alimentacao" });
+		expect(filterTransactions([november, salary], selected, "")).toEqual([november]);
+		expect(isFilterSelected(selected, "categories", "alimentacao")).toBe(true);
+		expect(toggleFilter(selected, "categories", "alimentacao")).toEqual(EMPTY_TRANSACTIONS_FILTERS);
+
+		const both = toggleFilter(selected, "categories", "Salário");
+		expect(toggleFilter(both, "categories", "ALIMENTAÇÃO").categories).toEqual(["Salário"]);
+	});
+
+	test("accounts are compared as they are", () => {
+		const selected = toggleFilter(EMPTY_TRANSACTIONS_FILTERS, "accounts", "Conta Aurora");
+		expect(isFilterSelected(selected, "accounts", "conta aurora")).toBe(false);
+		expect(toggleFilter(selected, "accounts", "conta aurora").accounts).toHaveLength(2);
+	});
+
+	test("the search ignores case and accents in the category and in the note", () => {
+		const pharmacy = transaction({ category: "Saúde", description: "Farmácia" });
+		const search = (text: string) =>
+			filterTransactions([pharmacy, salary], EMPTY_TRANSACTIONS_FILTERS, text);
+		expect(search("saude")).toEqual([pharmacy]);
+		expect(search("SÁUDE")).toEqual([pharmacy]);
+		expect(search(" farmacia ")).toEqual([pharmacy]);
+		expect(search("viagem")).toEqual([]);
 	});
 
 	test("combine with the search", () => {

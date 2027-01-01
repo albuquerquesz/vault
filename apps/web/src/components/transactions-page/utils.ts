@@ -75,14 +75,24 @@ export const EMPTY_TRANSACTIONS_FILTERS: TransactionsFilters = {
 	categories: [],
 };
 
+/** Category names can change case or accents from one month to another; the rest is exact. */
+function isSameOption(key: FilterKey, left: string, right: string) {
+	if (key !== "categories") return left === right;
+	return normalizeCategory(left) === normalizeCategory(right);
+}
+
+export function isFilterSelected(filters: TransactionsFilters, key: FilterKey, value: string) {
+	return filters[key].some((item) => isSameOption(key, item, value));
+}
+
 export function toggleFilter(
 	filters: TransactionsFilters,
 	key: FilterKey,
 	value: string,
 ): TransactionsFilters {
 	const current = filters[key];
-	const next = current.includes(value)
-		? current.filter((item) => item !== value)
+	const next = isFilterSelected(filters, key, value)
+		? current.filter((item) => !isSameOption(key, item, value))
 		: [...current, value];
 	return { ...filters, [key]: next };
 }
@@ -107,14 +117,15 @@ export function filterTransactions(
 	filters: TransactionsFilters,
 	searchQuery: string,
 ) {
-	const search = searchQuery.trim().toLowerCase();
+	const search = normalizeCategory(searchQuery);
 	return transactions.filter(
 		(transaction) =>
 			matches(filters.accounts, getTransactionAccountKey(transaction)) &&
 			matches(filters.dates, transaction.date.slice(0, 10)) &&
-			matches(filters.categories.map(normalizeCategory), normalizeCategory(transaction.category)) &&
-			(transaction.category.toLowerCase().includes(search) ||
-				(transaction.description ?? "").toLowerCase().includes(search)),
+			(filters.categories.length === 0 ||
+				isFilterSelected(filters, "categories", transaction.category)) &&
+			(normalizeCategory(transaction.category).includes(search) ||
+				normalizeCategory(transaction.description ?? "").includes(search)),
 	);
 }
 

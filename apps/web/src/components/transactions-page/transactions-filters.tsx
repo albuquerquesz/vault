@@ -9,6 +9,7 @@ import {
 	type collectFilterOptions,
 	EMPTY_TRANSACTIONS_FILTERS,
 	type FilterKey,
+	isFilterSelected,
 	type TransactionsFilters,
 	toggleFilter,
 } from "./utils";
@@ -43,7 +44,7 @@ function FilterGroup({
 				<div className="flex flex-wrap gap-2">
 					{options.map((option) => (
 						<button
-							aria-pressed={filters[filterKey].includes(option)}
+							aria-pressed={isFilterSelected(filters, filterKey, option)}
 							className="min-h-11 max-w-full min-w-11 truncate rounded-[13px] border border-border px-3.5 text-[0.90625rem] font-semibold transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring aria-pressed:border-transparent aria-pressed:bg-brand-soft aria-pressed:text-brand-text dark:border-input"
 							key={option}
 							onClick={() => onChange(toggleFilter(filters, filterKey, option))}
