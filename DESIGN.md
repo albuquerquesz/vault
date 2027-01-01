@@ -108,7 +108,7 @@ components:
 
 **Creative North Star: "Silent Control Panel"**
 
-Raul is a calm, task-first financial tool for developers. The displayed name comes from one constant, `APP_NAME` in `packages/config/brand.js`; never write it by hand in a screen. Internal names (packages, cookies, storage keys, MCP tools, domains) still say `vault` on purpose.
+Raul is a calm, task-first financial tool for developers. The displayed name comes from one constant, `APP_NAME` in `packages/config/brand.js`; never write it by hand in a screen. The logo is a drawing and must be replaced along with it (see Brand). Internal names (packages, cookies, storage keys, MCP tools, domains) still say `vault` on purpose.
 
 The primary language belongs to the authenticated product: top navigation, hero cards, panels, lists, sheets, and settings. Every main screen answers one question with one large amount and one chart, then lists the details below. Login and full-screen messages are secondary surfaces where the owl has more room.
 
@@ -122,7 +122,11 @@ The mascot is an owl. Use `Mascot` from `apps/web/src/components/brand/mascot.ts
 - **Atento** (`alert`): errors and warnings that take the whole screen or its main data.
 - **Satisfeito** (`satisfied`): completed goals and good news, such as no pending bill or installment.
 
-The owl is decorative (`aria-hidden`), still, and never covers a number. Neutral empty states, such as "no goal yet", have no owl. Small sizes use `AppSymbol` (eyes and beak); next to the name, `AppLogo`. The app icon is `public/icons/app-*-v4.png`.
+The owl is decorative (`aria-hidden`), still, and never covers a number. Neutral empty states, such as "no goal yet", have no owl. Small sizes use `AppSymbol` (eyes and beak); next to the name, `AppLogo`, which pairs it with `AppWordmark`, the drawn "raul" whose "a" repeats the eye. Never typeset the name beside the symbol.
+
+Changing the product name takes two steps: `APP_NAME`, which covers every text and the accessible name of the logo, and the drawing in `app-wordmark.tsx`, which does not follow the constant and must be redrawn.
+
+The app icon is `public/icons/app-*-v4.png`.
 
 ## Colors
 
