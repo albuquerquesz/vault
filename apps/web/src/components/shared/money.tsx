@@ -8,7 +8,7 @@ const amountFormat = new Intl.NumberFormat("pt-BR", {
 	maximumFractionDigits: 2,
 });
 
-const MINOR_CLASS = "text-[0.79em] font-medium opacity-85";
+const MINOR_CLASS = "text-[0.79em] font-medium";
 
 /**
  * Amount in reais with the integer part in evidence. Hidden when the person
