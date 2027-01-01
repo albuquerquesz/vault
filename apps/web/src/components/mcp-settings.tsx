@@ -63,7 +63,12 @@ function RemoteMcpCard() {
 			</CardHeader>
 			<CardContent className="space-y-4">
 				<div className="flex gap-2">
-					<Input readOnly value={url} className="font-mono text-sm" />
+					<Input
+						aria-label="URL do MCP remoto"
+						className="font-mono text-sm"
+						readOnly
+						value={url}
+					/>
 					<Button
 						type="button"
 						variant="outline"
@@ -146,14 +151,14 @@ export function McpSettings() {
 					>
 						<Input
 							aria-label="Nome do token MCP"
-							className="h-10 rounded-md text-sm"
+							className="rounded-md text-sm"
 							maxLength={100}
 							onChange={(event) => setName(event.target.value)}
 							placeholder="Nome do token"
 							value={name}
 						/>
 						<Button
-							className="min-h-10 rounded-md sm:w-auto"
+							className="rounded-md sm:w-auto"
 							disabled={!name.trim() || createToken.isPending}
 							type="submit"
 						>
@@ -214,7 +219,7 @@ export function McpSettings() {
 										</div>
 										{revoked ? null : (
 											<Button
-												className="min-h-10 shrink-0 rounded-md"
+												className="shrink-0 rounded-md"
 												disabled={revokeToken.isPending}
 												onClick={() => revokeToken.mutate(token.id)}
 												type="button"
