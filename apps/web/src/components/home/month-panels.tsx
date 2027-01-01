@@ -80,13 +80,20 @@ export function DueBillsPanel({
 				</div>
 			) : null}
 			{recurring.isError ? (
-				<SectionError
-					message="Não foi possível carregar as contas."
-					onRetry={recurring.onRetry}
-				/>
+				<div className="mt-3">
+					<SectionError
+						message="Não foi possível carregar as contas."
+						onRetry={recurring.onRetry}
+					/>
+				</div>
 			) : null}
 			{cards.isError ? (
-				<SectionError message="Não foi possível carregar as faturas." onRetry={cards.onRetry} />
+				<div className="mt-3">
+					<SectionError
+						message="Não foi possível carregar as faturas."
+						onRetry={cards.onRetry}
+					/>
+				</div>
 			) : null}
 			{isEmpty && !isLoading && !recurring.isError && !cards.isError ? (
 				<p className="mt-1.5 text-muted-foreground">
