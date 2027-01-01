@@ -9,6 +9,7 @@ import { Toaster } from "@vault/ui/components/sonner";
 import { TooltipProvider } from "@vault/ui/components/tooltip";
 import { AppShell } from "@/components/app-shell";
 import { ThemeProvider } from "@/components/theme-provider";
+import { isAlwaysDarkPath, isStandaloneAuthPath } from "@/lib/auth-paths";
 
 import "../index.css";
 
@@ -41,10 +42,6 @@ function RootComponent() {
 	const pathname = useRouterState({
 		select: (state) => state.location.pathname,
 	});
-	const isStandaloneAuthPage =
-		pathname === "/login" ||
-		pathname === "/auth/error" ||
-		pathname === "/oauth/consent";
 
 	return (
 		<>
@@ -53,10 +50,11 @@ function RootComponent() {
 				attribute="class"
 				defaultTheme="dark"
 				disableTransitionOnChange
+				forcedTheme={isAlwaysDarkPath(pathname) ? "dark" : undefined}
 				storageKey="vite-ui-theme"
 			>
 				<TooltipProvider delay={800}>
-					{isStandaloneAuthPage ? (
+					{isStandaloneAuthPath(pathname) ? (
 						<div className="flex h-svh min-h-0 w-full flex-col overflow-hidden">
 							<Outlet />
 						</div>

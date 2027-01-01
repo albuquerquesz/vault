@@ -40,7 +40,7 @@ function RouteComponent() {
 		`O ${APP_NAME} recebeu uma falha na volta do Google. Tente entrar de novo.`;
 
 	return (
-		<main className="flex min-h-0 flex-1 overflow-y-auto">
+		<main className="dark flex min-h-0 flex-1 overflow-y-auto">
 			<FullScreenMessage description={description} moment="error" title={title}>
 				{errorCode ? (
 					<p className="mt-4 rounded-lg bg-muted px-3 py-2 font-mono text-sm break-all text-muted-foreground">

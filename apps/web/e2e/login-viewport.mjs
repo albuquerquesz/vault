@@ -73,8 +73,8 @@ async function runOnce(runLabel) {
 
 	const metrics = await page.evaluate(() => {
 		const doc = document.documentElement;
-		const left = document.querySelector('[data-testid="login-auth-column"]');
-		const right = document.querySelector('[data-testid="login-promo-column"]');
+		const left = document.querySelector('[data-testid="login-promo-column"]');
+		const right = document.querySelector('[data-testid="login-auth-column"]');
 		const rect = (el) => {
 			if (!el) return null;
 			const r = el.getBoundingClientRect();
@@ -155,11 +155,74 @@ async function runOnce(runLabel) {
 	return { ok, lines, failures };
 }
 
+/** Failures of the decoration and odd addresses must not cost the sign-in. */
+const SCENARIOS = [
+	{ name: "no-resize-observer", init: () => { delete window.ResizeObserver; }, sceneFails: true },
+	{
+		name: "broken-canvas",
+		init: () => {
+			HTMLCanvasElement.prototype.toDataURL = () => {
+				throw new Error("canvas blocked");
+			};
+		},
+		sceneFails: true,
+	},
+	{ name: "trailing-slash", path: "/login/" },
+	{ name: "sideways-844", viewport: { width: 844, height: 390 } },
+	{ name: "sideways-667", viewport: { width: 667, height: 375 } },
+];
+
+async function runScenario(browser, { name, init, sceneFails = false, path = "/login", viewport = VIEWPORT }) {
+	const context = await browser.newContext({ viewport, serviceWorkers: "block" });
+	const page = await context.newPage();
+	await page.addInitScript(() => localStorage.setItem("vite-ui-theme", "light"));
+	if (init) await page.addInitScript(init);
+	await page.route("**/api/auth/get-session*", (route) => route.fulfill({ json: null }));
+	await page.route("**/api/auth/sign-in/social", (route) =>
+		route.fulfill({ status: 500, json: { message: "fake failure" } }),
+	);
+	await page.goto(`${BASE}${path}`, { waitUntil: "networkidle" });
+
+	const button = page.getByRole("button", { name: "Continuar com o Google" });
+	await button.waitFor({ state: "visible" });
+	const failures = [];
+	if (!withinViewport(await button.boundingBox(), viewport).ok) {
+		failures.push("button needs scrolling");
+	}
+	if (sceneFails && (await page.getByTestId("login-scene").count())) {
+		failures.push("the scene was expected to fail");
+	}
+	const isDark = () =>
+		page.evaluate(() => getComputedStyle(document.body).backgroundColor === "rgb(0, 0, 0)");
+	if (!(await isDark())) failures.push("login is not dark");
+	if (await page.locator("nav, aside").count()) failures.push("app menu is visible");
+
+	const signIn = page.waitForRequest("**/api/auth/sign-in/social", { timeout: 5_000 });
+	await button.click();
+	await signIn.catch(() => failures.push("button did not start the sign-in"));
+	await page.waitForURL("**/auth/error**", { timeout: 5_000 });
+	await page.getByText("Tentar de novo").waitFor();
+	if (!(await isDark())) failures.push("error screen is not dark");
+
+	await context.close();
+	const ok = failures.length === 0;
+	const line = `${name}: PASS=${ok} ${failures.join(", ")}`;
+	console.log(line);
+	return { ok, lines: [line], failures };
+}
+
 async function main() {
 	const runs = [];
 	for (const label of ["1", "2"]) {
 		runs.push(await runOnce(label));
 	}
+	const browser = await chromium.launch({ headless: true });
+	runs.push(
+		...(await Promise.all(
+			SCENARIOS.map((scenario) => runScenario(browser, scenario)),
+		)),
+	);
+	await browser.close();
 
 	const scratchLog = process.env.LOGIN_VIEWPORT_LOG;
 	const combined = runs.flatMap((r) => r.lines.concat([""])).join("\n");

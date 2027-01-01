@@ -13,6 +13,22 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/app-180-v4.png" />
     <meta name="description" content="Controle financeiro pessoal com clareza." />
     <title>%APP_NAME%</title>
+    <script>
+      // Before the first paint: login and its error are always dark, the rest follows the saved theme.
+      (() => {
+        let theme = "dark";
+        try {
+          theme = localStorage.getItem("vite-ui-theme") || theme;
+        } catch {}
+        const isDark =
+          /^\/(login|auth\/error)\/*$/.test(location.pathname) ||
+          theme === "dark" ||
+          (theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+        if (!isDark) return;
+        document.documentElement.classList.add("dark");
+        document.documentElement.style.colorScheme = "dark";
+      })();
+    </script>
   </head>
 
   <body>
