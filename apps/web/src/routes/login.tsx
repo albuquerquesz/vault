@@ -72,26 +72,6 @@ function RouteComponent() {
 			className="dark flex min-h-0 w-full flex-1 flex-col overflow-y-auto bg-background text-foreground lg:flex-row"
 		>
 			<section
-				data-testid="login-promo-column"
-				className="h-[clamp(210px,min(58svh,100svh-292px),520px)] w-full shrink-0 sideways:hidden lg:h-auto lg:min-h-full lg:w-1/2"
-			>
-				<div className="relative isolate size-full overflow-hidden lg:bg-card">
-					<CatchBoundary
-						errorComponent={() => null}
-						getResetKey={() => "scene"}
-					>
-						<Suspense>
-							<WireScene owlMood={isButtonActive ? "attentive" : "idle"} />
-						</Suspense>
-					</CatchBoundary>
-					<p className="pointer-events-none absolute top-[max(44px,env(safe-area-inset-top))] left-6 max-w-[13ch] text-3xl leading-[1.05] font-[750] tracking-[-0.035em] text-balance text-white shorter:top-[max(22px,env(safe-area-inset-top))] shorter:text-2xl lg:top-16 lg:left-16 lg:text-[clamp(2.5rem,3.6vw,3.25rem)]">
-						Seu dinheiro, sem barulho.
-					</p>
-					<div className="pointer-events-none absolute inset-x-0 -bottom-px h-21 bg-linear-to-b from-transparent via-background/62 via-55% to-background lg:hidden" />
-				</div>
-			</section>
-
-			<section
 				data-testid="login-auth-column"
 				className="relative -mt-3 flex w-full flex-1 flex-col items-center justify-center px-5 pb-[max(16px,env(safe-area-inset-bottom))] sideways:mt-0 sideways:pt-4 lg:mt-0 lg:w-1/2 lg:py-10"
 			>
@@ -120,6 +100,26 @@ function RouteComponent() {
 						</span>
 						Continuar com o Google
 					</Button>
+				</div>
+			</section>
+
+			<section
+				data-testid="login-promo-column"
+				className="order-first h-[clamp(210px,min(58svh,100svh-292px),520px)] w-full shrink-0 sideways:hidden lg:order-none lg:h-auto lg:min-h-full lg:w-1/2"
+			>
+				<div className="relative isolate size-full overflow-hidden lg:rounded-3xl lg:bg-card">
+					<CatchBoundary
+						errorComponent={() => null}
+						getResetKey={() => "scene"}
+					>
+						<Suspense>
+							<WireScene owlMood={isButtonActive ? "attentive" : "idle"} />
+						</Suspense>
+					</CatchBoundary>
+					<p className="pointer-events-none absolute top-[max(44px,env(safe-area-inset-top))] left-6 max-w-[13ch] text-3xl leading-[1.05] font-[750] tracking-[-0.035em] text-balance text-white shorter:top-[max(22px,env(safe-area-inset-top))] shorter:text-2xl lg:top-16 lg:left-16 lg:text-[clamp(2.5rem,3.6vw,3.25rem)]">
+						Seu dinheiro, sem barulho.
+					</p>
+					<div className="pointer-events-none absolute inset-x-0 -bottom-px h-21 bg-linear-to-b from-transparent via-background/62 via-55% to-background lg:hidden" />
 				</div>
 			</section>
 		</main>
