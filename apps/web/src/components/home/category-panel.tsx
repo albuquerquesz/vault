@@ -169,7 +169,7 @@ function CategoryList({
 				<Money value={total} />
 			</p>
 			<SegmentedBar
-				className="mt-3 mb-1.5"
+				className="mt-4 mb-5"
 				hasPercent={categories.every(({ percent }) => percent !== null)}
 				segments={segments}
 			/>
