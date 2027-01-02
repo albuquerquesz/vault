@@ -73,8 +73,8 @@ async function runOnce(runLabel) {
 
 	const metrics = await page.evaluate(() => {
 		const doc = document.documentElement;
-		const left = document.querySelector('[data-testid="login-promo-column"]');
-		const right = document.querySelector('[data-testid="login-auth-column"]');
+		const left = document.querySelector('[data-testid="login-auth-column"]');
+		const right = document.querySelector('[data-testid="login-promo-column"]');
 		const rect = (el) => {
 			if (!el) return null;
 			const r = el.getBoundingClientRect();
@@ -138,11 +138,18 @@ async function runOnce(runLabel) {
 
 	const scene = await page.getByTestId("login-scene").boundingBox();
 	const sceneFillsColumn =
-		scene?.x === 0 &&
+		scene?.x === right?.x &&
 		scene.y === 0 &&
 		scene.height === VIEWPORT.height &&
-		scene.width === left?.width;
+		scene.width === right?.width;
 	if (!sceneFillsColumn) failures.push("scene does not fill its column");
+	await selectors.googleBtn.hover();
+	await page.waitForTimeout(300);
+	const gaze = await page
+		.locator("[data-gaze]")
+		.first()
+		.evaluate((pupil) => new DOMMatrix(pupil.style.transform).e);
+	if (gaze >= 0) failures.push("owl does not look at the form");
 	if (!sideBySide) failures.push("columns not side-by-side");
 	if (!leftFullH) failures.push("left column height != viewport");
 	if (!rightFullH) failures.push("right column height != viewport");
